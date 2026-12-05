@@ -27,8 +27,8 @@ Tài liệu này mô tả quy trình chẩn đoán, xử lý và khắc phục s
 
 ## 2. Nhóm Cảnh Báo RAM (`HostMemoryHighWarning` / `HostMemoryHighCritical` / `ContainerMemoryHigh`)
 - **Mức độ:** 
-  - *Warning:* RAM Host >85% hoặc Container >90%.
-  - *Critical:* RAM Host >95% liên tục 5 phút (`HostMemoryHighCritical`). Nguy cơ OOM (Out Of Memory) cao.
+  - *Warning:* RAM Host >80% hoặc Container >90%.
+  - *Critical:* RAM Host >85% liên tục 5 phút (`HostMemoryHighCritical`). Nguy cơ OOM (Out Of Memory) cao.
 - **Nguyên nhân phổ biến:** Rò rỉ bộ nhớ (Memory Leak), phân bổ giới hạn RAM container quá thấp, hoặc các dịch vụ database/cache chiếm hết tài nguyên.
 - **Quy trình xử lý:**
   1. Kiểm tra dung lượng RAM thực tế của hệ thống:
