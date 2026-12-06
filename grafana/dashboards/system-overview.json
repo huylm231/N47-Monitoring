@@ -185,11 +185,11 @@
               },
               {
                 "color": "yellow",
-                "value": 75
+                "value": 40
               },
               {
                 "color": "red",
-                "value": 85
+                "value": 50
               }
             ]
           },
@@ -425,10 +425,7 @@
     "list": [
       {
         "current": {
-          "selected": true,
-          "text": [
-            "All"
-          ],
+          "text": "All",
           "value": [
             "$__all"
           ]
@@ -438,7 +435,6 @@
           "uid": "prometheus"
         },
         "definition": "label_values(node_uname_info, job)",
-        "hide": 0,
         "includeAll": true,
         "label": "Job",
         "multi": true,
@@ -451,16 +447,12 @@
         },
         "refresh": 1,
         "regex": "",
-        "skipUrlSync": false,
         "sort": 1,
         "type": "query"
       },
       {
         "current": {
-          "selected": true,
-          "text": [
-            "All"
-          ],
+          "text": "All",
           "value": [
             "$__all"
           ]
@@ -470,7 +462,6 @@
           "uid": "prometheus"
         },
         "definition": "label_values(node_uname_info{job=~\"$job\"}, instance)",
-        "hide": 0,
         "includeAll": true,
         "label": "Instance",
         "multi": true,
@@ -483,19 +474,18 @@
         },
         "refresh": 1,
         "regex": "",
-        "skipUrlSync": false,
         "sort": 1,
         "type": "query"
       }
     ]
   },
   "time": {
-    "from": "now-6h",
+    "from": "now-5m",
     "to": "now"
   },
   "timepicker": {},
   "timezone": "browser",
   "title": "System Overview Dashboard",
   "uid": "23cb84ac-d737-4eb7-948a-da1494553954",
-  "version": 6
+  "version": 8
 }
