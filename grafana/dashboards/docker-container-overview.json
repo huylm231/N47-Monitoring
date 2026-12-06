@@ -42,11 +42,11 @@
               },
               {
                 "color": "yellow",
-                "value": 500
+                "value": 500000000
               },
               {
                 "color": "red",
-                "value": 800
+                "value": 800000000
               }
             ]
           },
@@ -89,7 +89,7 @@
       "targets": [
         {
           "editorMode": "code",
-          "expr": "sum by (id) (container_memory_usage_bytes{id=~\"$container\"})",
+          "expr": "sum by (id) (container_memory_working_set_bytes{id=~\"$container\", id!=\"/\"})",
           "legendFormat": "{{id}}",
           "range": true,
           "refId": "A"
@@ -184,7 +184,7 @@
       "targets": [
         {
           "editorMode": "code",
-          "expr": "sum by (id) (rate(container_cpu_user_seconds_total{id=~\"$container\"}[1m])) * 100",
+          "expr": "sum by (id) (rate(container_cpu_usage_seconds_total{id=~\"$container\", id!=\"/\"}[1m])) * 100",
           "interval": "15s",
           "legendFormat": "{{id}}",
           "range": true,
@@ -280,7 +280,7 @@
       "targets": [
         {
           "editorMode": "code",
-          "expr": "sum by (interface) (rate(container_network_receive_bytes_total[5m]))",
+          "expr": "sum by (interface) (rate(container_network_receive_bytes_total{interface!~\"lo\"}[1m]))",
           "legendFormat": "{{id}} - Rx",
           "range": true,
           "refId": "A"
@@ -291,7 +291,7 @@
             "uid": "prometheus"
           },
           "editorMode": "code",
-          "expr": "sum by (interface) (rate(container_network_transmit_bytes_total[5m]))",
+          "expr": "sum by (interface) (rate(container_network_transmit_bytes_total{interface!~\"lo\"}[1m]))",
           "hide": false,
           "instant": false,
           "legendFormat": "{{id}} - Tx",
@@ -324,8 +324,7 @@
             "/non-systemd"
           ]
         },
-        "definition": "label_values(container_cpu_user_seconds_total,id)",
-        "description": "",
+        "definition": "label_values(container_memory_working_set_bytes,id)",
         "includeAll": true,
         "label": "Container",
         "multi": true,
@@ -333,26 +332,22 @@
         "options": [],
         "query": {
           "qryType": 1,
-          "query": "label_values(container_cpu_user_seconds_total,id)",
+          "query": "label_values(container_memory_working_set_bytes,id)",
           "refId": "PrometheusVariableQueryEditor-VariableQuery"
         },
         "refresh": 1,
         "regex": "",
-        "type": "query",
-        "datasource": {
-          "type": "prometheus",
-          "uid": "prometheus"
-        }
+        "type": "query"
       }
     ]
   },
   "time": {
-    "from": "now-15m",
+    "from": "now-5m",
     "to": "now"
   },
   "timepicker": {},
   "timezone": "browser",
   "title": "Docker Container Overview",
   "uid": "db73052c-b6f9-4127-b87f-56a793bd2f55",
-  "version": 17
+  "version": 25
 }
