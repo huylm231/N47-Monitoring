@@ -67,6 +67,6 @@ scrape_configs:
   #     - target_label: __address__
   #       replacement: blackbox-exporter:9115
 alerting:
-alertmanagers:
-  - static_configs:
-      - targets: ['172.17.0.1:9093']
+  alertmanagers:
+    - static_configs:
+        - targets: ['172.17.0.1:9093']
