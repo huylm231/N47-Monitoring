@@ -1,5 +1,10 @@
 global:
   resolve_timeout: 5m
+  smtp_smarthost: 'smtp.gmail.com:587'
+  smtp_from: 'nguyenhoangtuan2b@gmail.com'
+  smtp_auth_username: 'nguyenhoangtuan2b@gmail.com'
+  smtp_auth_password: 'izce vclf wsns bsjt' # Nên đổi mã mới sau khi test xong
+  smtp_require_tls: true
 
 route:
   group_by: ['alertname', 'job']
@@ -7,8 +12,16 @@ route:
   group_interval: 5m
   repeat_interval: 4h
   receiver: 'default-receiver'
+
 receivers:
-- name: 'default-receiver'
-# Bạn có thể thay bằng cấu hình webhook, telegram_configs hoặc email_configs thực tế của nhóm
-  webhook_configs:
-  - url: 'http://127.0.0.1:5000/' # Endpoint nhận thông báo giả lập hoặc bot của nhóm
+  - name: 'default-receiver'
+    email_configs:
+      - to: 'nguyenhoangtuan2b@gmail.com'
+        send_resolved: true
+        headers:
+          Subject: '[N47-Monitoring] {{ .Status | toUpper }}: {{ .CommonLabels.alertname }}'
+        html: |
+          <p><strong>Trạng thái:</strong> {{ .Status | toUpper }}</p>
+          <p><strong>Alert:</strong> {{ .CommonLabels.alertname }}</p>
+          <p><strong>Mức độ:</strong> {{ .CommonLabels.severity }}</p>
+          <p><strong>Chi tiết:</strong> {{ range .Alerts }}{{ .Annotations.description }}<br>{{ end }}</p>
