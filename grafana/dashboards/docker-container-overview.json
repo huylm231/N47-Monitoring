@@ -280,8 +280,8 @@
       "targets": [
         {
           "editorMode": "code",
-          "expr": "sum by (interface) (rate(container_network_receive_bytes_total{interface!~\"lo\"}[1m]))",
-          "legendFormat": "{{id}} - Rx",
+          "expr": "sum by (id, interface) (rate(container_network_receive_bytes_total{id=~\"$container\", interface!~\"br-.*|veth.*|lo\"}[5m]))",
+          "legendFormat": "{{id}} - {{interface}} (Rx)",
           "range": true,
           "refId": "A"
         },
@@ -291,10 +291,10 @@
             "uid": "prometheus"
           },
           "editorMode": "code",
-          "expr": "sum by (interface) (rate(container_network_transmit_bytes_total{interface!~\"lo\"}[1m]))",
+          "expr": "sum by (id, interface) (rate(container_network_transmit_bytes_total{id=~\"$container\", interface!~\"br-.*|veth.*|lo\"}[5m]))",
           "hide": false,
           "instant": false,
-          "legendFormat": "{{id}} - Tx",
+          "legendFormat": "{{id}} - {{interface}} (Tx)",
           "range": true,
           "refId": "B"
         }
@@ -311,17 +311,9 @@
       {
         "allowCustomValue": false,
         "current": {
-          "text": [
-            "/docker",
-            "/docker/buildx",
-            "/kubepods",
-            "/non-systemd"
-          ],
+          "text": "All",
           "value": [
-            "/docker",
-            "/docker/buildx",
-            "/kubepods",
-            "/non-systemd"
+            "$__all"
           ]
         },
         "definition": "label_values(container_memory_working_set_bytes,id)",
@@ -349,5 +341,5 @@
   "timezone": "browser",
   "title": "Docker Container Overview",
   "uid": "db73052c-b6f9-4127-b87f-56a793bd2f55",
-  "version": 25
+  "version": 3
 }

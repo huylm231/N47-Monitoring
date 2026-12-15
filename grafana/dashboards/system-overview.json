@@ -51,7 +51,7 @@
         "overrides": []
       },
       "gridPos": {
-        "h": 9,
+        "h": 6,
         "w": 8,
         "x": 0,
         "y": 0
@@ -83,7 +83,7 @@
           },
           "editorMode": "code",
           "exemplar": false,
-          "expr": "time() - node_boot_time_seconds",
+          "expr": "node_time_seconds{job=~\"$job\", instance=~\"$instance\"} - node_boot_time_seconds{job=~\"$job\", instance=~\"$instance\"}",
           "instant": true,
           "legendFormat": "__auto",
           "range": false,
@@ -128,7 +128,7 @@
         "overrides": []
       },
       "gridPos": {
-        "h": 9,
+        "h": 6,
         "w": 8,
         "x": 8,
         "y": 0
@@ -153,7 +153,7 @@
       "targets": [
         {
           "editorMode": "code",
-          "expr": "100 - (avg by (instance) (rate(node_cpu_seconds_total{mode=\"idle\"}[5m])) * 100)",
+          "expr": "100 * (1 - avg by (instance) (rate(node_cpu_seconds_total{job=~\"$job\", instance=~\"$instance\", mode=\"idle\"}[5m])))",
           "interval": "15s",
           "legendFormat": "__auto",
           "range": true,
@@ -198,7 +198,7 @@
         "overrides": []
       },
       "gridPos": {
-        "h": 9,
+        "h": 6,
         "w": 8,
         "x": 16,
         "y": 0
@@ -223,7 +223,7 @@
       "targets": [
         {
           "editorMode": "code",
-          "expr": "100 * (1 - (node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes))",
+          "expr": "100 * (1 - (node_memory_MemAvailable_bytes{job=~\"$job\", instance=~\"$instance\"} / node_memory_MemTotal_bytes{job=~\"$job\", instance=~\"$instance\"}))",
           "legendFormat": "__auto",
           "range": true,
           "refId": "A"
@@ -270,7 +270,7 @@
         "h": 10,
         "w": 12,
         "x": 0,
-        "y": 9
+        "y": 6
       },
       "id": 4,
       "options": {
@@ -301,7 +301,7 @@
       "targets": [
         {
           "editorMode": "code",
-          "expr": "max(100 * (1 - (node_filesystem_avail_bytes{fstype!~\"tmpfs|overlay|squashfs|tracefs|nsfs\"} / node_filesystem_size_bytes{fstype!~\"tmpfs|overlay|squashfs|tracefs|nsfs\"})))",
+          "expr": "max by (instance, device) (100 * (1 - (node_filesystem_avail_bytes{job=~\"$job\", instance=~\"$instance\", fstype!~\"tmpfs|overlay|squashfs|tracefs|nsfs\"} / node_filesystem_size_bytes{job=~\"$job\", instance=~\"$instance\", fstype!~\"tmpfs|overlay|squashfs|tracefs|nsfs\"})))",
           "legendFormat": "__auto",
           "range": true,
           "refId": "A"
@@ -374,7 +374,7 @@
         "h": 10,
         "w": 12,
         "x": 12,
-        "y": 9
+        "y": 6
       },
       "id": 5,
       "options": {
@@ -394,7 +394,7 @@
       "targets": [
         {
           "editorMode": "code",
-          "expr": "sum(rate(node_network_receive_bytes_total{device!~\"lo|docker.*|veth.*\"}[5m]))",
+          "expr": "sum by (instance) (rate(node_network_receive_bytes_total{job=~\"$job\", instance=~\"$instance\", device!~\"lo|docker.*|veth.*\"}[5m]))",
           "legendFormat": "Download (Rx)",
           "range": true,
           "refId": "A"
@@ -405,7 +405,7 @@
             "uid": "prometheus"
           },
           "editorMode": "code",
-          "expr": "sum(rate(node_network_transmit_bytes_total{device!~\"lo|docker.*|veth.*\"}[5m]))",
+          "expr": "sum by (instance) (rate(node_network_transmit_bytes_total{job=~\"$job\", instance=~\"$instance\", device!~\"lo|docker.*|veth.*\"}[5m]))",
           "hide": false,
           "instant": false,
           "interval": "",
@@ -424,8 +424,11 @@
   "templating": {
     "list": [
       {
+        "allowCustomValue": false,
         "current": {
-          "text": "All",
+          "text": [
+            "All"
+          ],
           "value": [
             "$__all"
           ]
@@ -434,7 +437,7 @@
           "type": "prometheus",
           "uid": "prometheus"
         },
-        "definition": "label_values(node_uname_info, job)",
+        "definition": "label_values(up,job)",
         "includeAll": true,
         "label": "Job",
         "multi": true,
@@ -442,8 +445,8 @@
         "options": [],
         "query": {
           "qryType": 1,
-          "query": "label_values(node_uname_info, job)",
-          "refId": "PrometheusVariableQueryEditor-Job"
+          "query": "label_values(up,job)",
+          "refId": "PrometheusVariableQueryEditor-VariableQuery"
         },
         "refresh": 1,
         "regex": "",
@@ -451,8 +454,11 @@
         "type": "query"
       },
       {
+        "allowCustomValue": false,
         "current": {
-          "text": "All",
+          "text": [
+            "All"
+          ],
           "value": [
             "$__all"
           ]
@@ -461,7 +467,7 @@
           "type": "prometheus",
           "uid": "prometheus"
         },
-        "definition": "label_values(node_uname_info{job=~\"$job\"}, instance)",
+        "definition": "label_values(up{job=~\"$job\"},instance)",
         "includeAll": true,
         "label": "Instance",
         "multi": true,
@@ -469,8 +475,8 @@
         "options": [],
         "query": {
           "qryType": 1,
-          "query": "label_values(node_uname_info{job=~\"$job\"}, instance)",
-          "refId": "PrometheusVariableQueryEditor-Instance"
+          "query": "label_values(up{job=~\"$job\"},instance)",
+          "refId": "PrometheusVariableQueryEditor-VariableQuery"
         },
         "refresh": 1,
         "regex": "",
@@ -487,5 +493,5 @@
   "timezone": "browser",
   "title": "System Overview Dashboard",
   "uid": "23cb84ac-d737-4eb7-948a-da1494553954",
-  "version": 8
+  "version": 2
 }
