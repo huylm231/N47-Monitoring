@@ -48,7 +48,7 @@ groups:
 
       - alert: HostMemoryHighCritical
         expr: (node_memory_MemTotal_bytes - node_memory_MemAvailable_bytes) / node_memory_MemTotal_bytes * 100 > 95
-        for: 2m
+        for: 5m
         labels:
           severity: critical
         annotations:
