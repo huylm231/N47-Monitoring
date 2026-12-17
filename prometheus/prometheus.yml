@@ -51,22 +51,28 @@ scrape_configs:
       - targets: ["cadvisor:8080"]
 
   # ---- Blackbox Exporter: probe HTTP/HTTPS endpoint ----
-  # - job_name: "blackbox"
-  #   metrics_path: /probe
-  #   params:
-  #     module: [http_2xx]
-  #   static_configs:
-  #     - targets:
-  #         - http://prometheus:9090/-/healthy
-  #         - http://grafana:3000/api/health
-  #   relabel_configs:
-  #     - source_labels: [__address__]
-  #       target_label: __param_target
-  #     - source_labels: [__param_target]
-  #       target_label: instance
-  #     - target_label: __address__
-  #       replacement: blackbox-exporter:9115
+
+  - job_name: "blackbox"
+    metrics_path: /probe
+    params:
+      module: [http_2xx]
+    static_configs:
+      - targets:
+          - http://prometheus:9090/-/healthy
+          - http://grafana:3000/api/health
+    relabel_configs:
+      - source_labels: [__address__]
+        target_label: __param_target
+      - source_labels: [__param_target]
+        target_label: instance
+      - target_label: __address__
+        replacement: blackbox-exporter:9115
+
 alerting:
   alertmanagers:
     - static_configs:
+<<<<<<< HEAD
         - targets: ['172.17.0.1:9093']
+=======
+        - targets: ["172.17.0.1:9093"]
+>>>>>>> 7b24865 (Commit blackbox and reports)
