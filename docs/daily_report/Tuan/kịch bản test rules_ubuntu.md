@@ -13,7 +13,7 @@
 | 2 | `HostMemoryHighWarning` | RAM (80%) | `stress-ng --vm 2 --vm-bytes 1278M --vm-keep --timeout 120s --metrics-brief` | Chờ hết `120s` hoặc `pkill -f stress-ng` |
 | 3 | `HostMemoryHighCritical` | RAM (85%) | `stress-ng --vm 2 --vm-bytes 1381M --vm-keep --timeout 120s --metrics-brief` | Chờ hết `120s` hoặc `pkill -f stress-ng` |
 | 4 | `ContainerMemoryHigh` | RAM Container | `docker run --rm --name test-mem-high --memory 128m --memory-swap 128m alpine sh -c "head -c 110m /dev/zero \| sleep 90"` | Tự hủy sau `90s` hoặc `docker rm -f test-mem-high` |
-| 5 | `HostOutOfDiskSpace`<br>`HostDiskLowCritical` | Disk | `fallocate -l 2G /tmp/test_disk_fill.img` | `rm -f /tmp/test_disk_fill.img` |
+| 5 | `HostOutOfDiskSpace`<br>`HostDiskLowCritical` | Disk | `fallocate -l 10G /tmp/test_disk_fill.img` | `rm -f /tmp/test_disk_fill.img` |
 | 6 | `NodeExporterDown`<br>`EndpointDown` | Target / Service | `docker stop n47-monitoring-node-exporter-1` | `docker start n47-monitoring-node-exporter-1` |
 
 ---
@@ -128,7 +128,7 @@ docker run --rm --name test-mem-high --memory 128m --memory-swap 128m alpine sh 
 Kiểm tra dung lượng trống trước rồi cấp file tạm trong `/tmp` (chọn kích thước phù hợp dung lượng trống của phân vùng `/`, không làm đầy 100% đĩa):
 ```bash
 df -h /
-fallocate -l 2G /tmp/test_disk_fill.img
+fallocate -l 10G /tmp/test_disk_fill.img
 ```
 
 ### 2. Hiện tượng quan sát trên hệ thống
