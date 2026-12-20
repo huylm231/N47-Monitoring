@@ -45,12 +45,12 @@ scrape_configs:
 
   # ---- CLOUD VM: BỎ COMMENT khối này sau khi VM đã cài Node Exporter và mở firewall ----
       # Thay <CLOUD_VM_IP> bằng public IP (hoặc IP tĩnh) của VM.
-      - targets: ["<CLOUD_VM_IP>:9100"]
-        labels:
-          env: "cloud"
-          hostname: "vm-cloud-01"
-          provider: "aws"            # aws | gcp
-          region: "ap-southeast-1"   # đổi theo region thực tế
+      # - targets: ["<CLOUD_VM_IP>:9100"]
+      #   labels:
+      #     env: "cloud"
+      #     hostname: "vm-cloud-01"
+      #     provider: "aws"            # aws | gcp
+      #     region: "ap-southeast-1"   # đổi theo region thực tế
       
   # ---------------------------------------------------------------------------
   # JOB PHỤ TRỢ (tùy chọn) – bỏ comment khi TV2 thêm service vào compose.

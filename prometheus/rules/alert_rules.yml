@@ -33,13 +33,13 @@ groups:
           min by (env, hostname, instance, device) (
             node_filesystem_avail_bytes{fstype!~"tmpfs|overlay|squashfs|tracefs|nsfs"}
             / node_filesystem_size_bytes{fstype!~"tmpfs|overlay|squashfs|tracefs|nsfs"} * 100
-          ) < 15
+                  ) < 15
         for: 1m
         labels:
-          severity: critical
+          severity: warning
         annotations:
           summary: "Disk space is running low on {{ $labels.instance }} ({{ $labels.device }})"
-          description: "Root partition free space is below 15% (current value: {{ $value }}%)"
+          description: "Filesystem {{ $labels.device }} free space is below 15% (current value: {{ $value }}%)"
 
       - alert: NodeExporterDown
         expr: up{job="node-exporter"} == 0
@@ -49,6 +49,15 @@ groups:
         annotations:
           summary: "Node Exporter is down"
           description: "Target node-exporter has been unreachable for more than 1 minute."  
+
+      - alert: MonitoringTargetDown
+        expr: up{job!="node-exporter"} == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Target {{ $labels.job }} ({{ $labels.instance }}) is down"
+          description: "Prometheus cannot scrape {{ $labels.job }}/{{ $labels.instance }} for more than 1 minute."
 
       - alert: HostMemoryHighCritical
         expr: (node_memory_MemTotal_bytes - node_memory_MemAvailable_bytes) / node_memory_MemTotal_bytes * 100 > 95
