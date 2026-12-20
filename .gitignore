@@ -5,3 +5,7 @@ __pycache__/
 venv/
 .DS_Store
 alertmanager/secrets/*
+!alertmanager/secrets/.gitkeep
+!alertmanager/secrets/*.example
+test_alert.json
+*.pem
