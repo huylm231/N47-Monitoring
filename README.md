@@ -394,3 +394,10 @@ docker compose restart prometheus
 4. Kiểm tra http://localhost:9090/targets: hai target `node-exporter` (`env=local`, `env=cloud`) đều UP.
 5. Trong Grafana, dashboard **System Overview** có biến **Instance** để chọn máy local hoặc cloud.
 6. Kịch bản kiểm thử Cloud: `tests/test_cases_cloud.md`.
+
+
+## 13. Thiết lập email cảnh báo (mỗi thành viên làm một lần)
+
+1. `Copy-Item .env.example .env`, rồi đặt `SMTP_USER=email_cua_ban@gmail.com`. `ALERT_EMAIL_TO` để trống nghĩa là gửi cho chính `SMTP_USER`.
+2. Tạo file `alertmanager/secrets/smtp_password` chứa App Password Gmail (16 ký tự liền, không xuống dòng). File này bị `.gitignore`, không được commit.
+3. `docker compose up -d`.

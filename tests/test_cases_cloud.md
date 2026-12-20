@@ -10,7 +10,7 @@ T4 (hồi phục). T_detect = T1 − T0. Lưu ảnh vào `screenshots/` và log 
 | C-00a | Target Cloud UP | http://localhost:9090/targets | `node-exporter` có 2 target UP |
 | C-00b | Có nhãn env | Query `up{env="cloud"}` | Ra 1 series, giá trị 1 |
 | C-00c | Dashboard thấy Cloud | Grafana → System Overview → chọn Instance = VM | CPU/RAM/Disk/Network/Uptime có dữ liệu |
-| C-00d | Rule đã nạp | http://localhost:9090/rules | Đủ 9 rule, không lỗi |
+| C-00d | Rule đã nạp | http://localhost:9090/rules | 	Đủ 10 rule, không lỗi |
 
 ## S08 – Cloud VM / Node Exporter mất kết nối
 | Mục | Nội dung |
@@ -25,7 +25,7 @@ T4 (hồi phục). T_detect = T1 − T0. Lưu ảnh vào `screenshots/` và log 
 ## S09 – CPU Cloud cao
 | Mục | Nội dung |
 |---|---|
-| Tạo lỗi | Trên VM: `./scripts/cloud_test/cpu_load.sh` (mặc định 420 giây) |
+| Tạo lỗi | Trên VM: `./scripts/cloud_test/cpu_load.sh` (mặc định 900 giây) |
 | Alert mong đợi | `HostHighCpuUsage` (>80%, 1m); `HostCPUHighCritical` (>90%, 5m) |
 | Đo | `python scripts/measure_detection.py --alert HostHighCpuUsage --instance <instance>` |
 | Hồi phục | Script tự dừng, hoặc Ctrl+C; T4 = lúc CPU về bình thường |
@@ -34,8 +34,8 @@ T4 (hồi phục). T_detect = T1 − T0. Lưu ảnh vào `screenshots/` và log 
 ## S10 – RAM Cloud cao
 | Mục | Nội dung |
 |---|---|
-| Tạo lỗi | Xem RAM VM: `free -m`. Chạy `./scripts/cloud_test/ram_load.sh <MB> 300` với MB sao cho RAM dùng > 80% (script từ chối nếu quá nguy hiểm) |
-| Alert mong đợi | `HostMemoryHighWarning` (>80%, 2m); `HostMemoryHighCritical` (>85%, 2m) |
+| Tạo lỗi | Xem RAM VM: `free -m`. Chạy `./scripts/cloud_test/ram_load.sh <MB> 300` với MB sao cho RAM dùng > 85% (mức Critical 95% sát nguy cơ OOM, chỉ thử khi VM đủ RAM) (script từ chối nếu quá nguy hiểm) |
+| Alert mong đợi | `HostMemoryHighWarning` (>85%, 2m); `HostMemoryHighCritical` (>95%, 5m) |
 | Hồi phục | Script tự dừng sau số giây đã đặt |
 | Kết quả | [ ] Đạt  [ ] Không đạt   T0=…  T1=…  T4=… |
 
