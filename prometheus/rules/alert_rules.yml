@@ -2,7 +2,7 @@ groups:
   - name: n47_alert_rules
     rules:
       - alert: HostHighCpuUsage
-        expr: 100 - (avg by (instance) (rate(node_cpu_seconds_total{mode="idle"}[5m])) * 100) > 80
+        expr: 100 - (avg by (instance, env, hostname) (rate(node_cpu_seconds_total{mode="idle"}[5m])) * 100) > 80
         for: 1m
         labels:
           severity: warning
@@ -11,7 +11,7 @@ groups:
           description: "CPU usage has exceeded 80% (current value: {{ $value }}%)"
 
       - alert: HostCPUHighCritical
-        expr: 100 - (avg by (instance) (rate(node_cpu_seconds_total{mode="idle"}[5m])) * 100) > 90
+        expr: 100 - (avg by (instance, env, hostname) (rate(node_cpu_seconds_total{mode="idle"}[5m])) * 100) > 90
         for: 5m
         labels: 
           severity: critical
@@ -29,12 +29,16 @@ groups:
           description: "RAM usage is above 85% (current value is {{ $value }}%)"
 
       - alert: HostOutOfDiskSpace
-        expr: (node_filesystem_avail_bytes{device="/dev/sda3"} / node_filesystem_size_bytes{device="/dev/sda3"}) * 100 < 15
+        expr: |
+          min by (env, hostname, instance, device) (
+            node_filesystem_avail_bytes{fstype!~"tmpfs|overlay|squashfs|tracefs|nsfs"}
+            / node_filesystem_size_bytes{fstype!~"tmpfs|overlay|squashfs|tracefs|nsfs"} * 100
+          ) < 15
         for: 1m
         labels:
           severity: critical
         annotations:
-          summary: "Disk space is running low on {{ $labels.instance }}"
+          summary: "Disk space is running low on {{ $labels.instance }} ({{ $labels.device }})"
           description: "Root partition free space is below 15% (current value: {{ $value }}%)"
 
       - alert: NodeExporterDown
@@ -44,7 +48,7 @@ groups:
           severity: critical
         annotations:
           summary: "Node Exporter is down"
-          description: "Target node-exporter has been unreachable for me more than 1 minute."  
+          description: "Target node-exporter has been unreachable for more than 1 minute."  
 
       - alert: HostMemoryHighCritical
         expr: (node_memory_MemTotal_bytes - node_memory_MemAvailable_bytes) / node_memory_MemTotal_bytes * 100 > 95
@@ -56,7 +60,11 @@ groups:
           description: "RAM used > 95% liên tục trong 5 phút. Nguy cơ OOM cao, cần giải phóng hoặc giới hạn workload."
 
       - alert: HostDiskLowCritical
-        expr: node_filesystem_free_bytes{device="dev/sda3"} / node_filesystem_size_bytes{device="/dev/sda3"} * 100 < 10
+        expr: |
+          min by (env, hostname, instance, device) (
+            node_filesystem_avail_bytes{fstype!~"tmpfs|overlay|squashfs|tracefs|nsfs"}
+            / node_filesystem_size_bytes{fstype!~"tmpfs|overlay|squashfs|tracefs|nsfs"} * 100
+          ) < 10
         for: 2m
         labels:
           severity: critical
@@ -74,10 +82,10 @@ groups:
           description: "Service/Endpoint không phản hồi (probe_success = 0) liên tục trong 1 phút."
 
       - alert: ContainerMemoryHigh
-        expr: container_memory_working_set_bytes{container!=""} / container_spec_memory_limit_bytes{container!=""} * 100 > 90
+        expr: (container_memory_working_set_bytes{id=~"/docker/.+"} / (container_spec_memory_limit_bytes{id=~"/docker/.+"} > 0)) * 100 > 90
         for: 2m
         labels:
           severity: warning
         annotations:
-          summary: "Container memory high (container {{ $labels.container }})"
-          description: "Working set / memory limit của container > 90% liên tục trong 5 phút."   
+          summary: "Container memory high (container {{ $labels.id }})"
+          description: "Working set / memory limit của container > 90% liên tục trong 2 phút."   

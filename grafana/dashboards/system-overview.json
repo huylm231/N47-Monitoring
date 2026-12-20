@@ -395,7 +395,7 @@
         {
           "editorMode": "code",
           "expr": "sum by (instance) (rate(node_network_receive_bytes_total{job=~\"$job\", instance=~\"$instance\", device!~\"lo|docker.*|veth.*\"}[5m]))",
-          "legendFormat": "Download (Rx)",
+          "legendFormat": "{{instance}} Download (Rx)",
           "range": true,
           "refId": "A"
         },
@@ -409,7 +409,7 @@
           "hide": false,
           "instant": false,
           "interval": "",
-          "legendFormat": "Upload (Tx)",
+          "legendFormat": "{{instance}} Upload (Tx)",
           "range": true,
           "refId": "B"
         }

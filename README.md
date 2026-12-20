@@ -378,3 +378,19 @@ http://prometheus:9090
 ```
 
 Không dùng `localhost:9090` trong cấu hình nguồn dữ liệu của Grafana khi cả hai đang chạy trong các container riêng biệt.
+
+## 12. Giám sát Cloud VM (bổ sung)
+
+Hệ thống giám sát đồng thời máy local (Docker) và Cloud VM. Chi tiết: `cloud/README.md` và `docs/cloud_monitoring.md`.
+
+1. Tạo Cloud VM và cài Node Exporter: `cloud/install_node_exporter.sh`.
+2. Mở firewall cổng 9100/TCP chỉ cho IP của máy chạy Prometheus.
+3. Bỏ comment khối CLOUD VM trong `prometheus/prometheus.yml`, điền IP, rồi:
+
+```powershell
+docker compose restart prometheus
+```
+
+4. Kiểm tra http://localhost:9090/targets: hai target `node-exporter` (`env=local`, `env=cloud`) đều UP.
+5. Trong Grafana, dashboard **System Overview** có biến **Instance** để chọn máy local hoặc cloud.
+6. Kịch bản kiểm thử Cloud: `tests/test_cases_cloud.md`.
