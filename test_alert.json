@@ -1,1 +1,0 @@
-[{"labels":{"alertname":"TestEmail","severity":"warning","job":"test","instance":"manual"},"annotations":{"summary":"Test","description":"Test gui email"}}]
