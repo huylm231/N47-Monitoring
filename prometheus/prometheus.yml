@@ -42,6 +42,9 @@ scrape_configs:
           env: "local"
           hostname: "local-docker-host"
           provider: "docker-desktop"
+    file_sd_configs:
+      - files: ["targets/cloud.yml"]
+        refresh_interval: 1m  
 
   # ---- CLOUD VM: BỎ COMMENT khối này sau khi VM đã cài Node Exporter và mở firewall ----
       # Thay <CLOUD_VM_IP> bằng public IP (hoặc IP tĩnh) của VM.
@@ -79,6 +82,25 @@ scrape_configs:
           # - http://<CLOUD_VM_IP>:9100/metrics   # tùy chọn: probe endpoint Cloud (S12)
     relabel_configs:
       - source_labels: [__address__]
+        target_label: __param_target
+      - source_labels: [__param_target]
+        target_label: instance
+      - target_label: __address__
+        replacement: blackbox-exporter:9115
+
+  # ---- Blackbox TCP: kiểm tra Cloud VM còn nhận kết nối (cổng SSH 22), dùng chung file targets/cloud.yml ----
+  # Để phân biệt "VM/mạng chết" với "chỉ Node Exporter chết". Cần mở cổng 22 từ IP laptop trong firewall của VM.
+  - job_name: "blackbox-tcp"
+    metrics_path: /probe
+    params:
+      module: [tcp_connect]
+    file_sd_configs:
+      - files: ["targets/cloud.yml"]
+        refresh_interval: 1m
+    relabel_configs:
+      - source_labels: [__address__]
+        regex: '(.+):\d+'
+        replacement: '${1}:22'
         target_label: __param_target
       - source_labels: [__param_target]
         target_label: instance

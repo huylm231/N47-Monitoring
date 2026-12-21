@@ -1,0 +1,28 @@
+# Danh sách Cloud VM. Sao chép thành prometheus/targets/cloud.yml rồi điền IP thật.
+# File cloud.yml bị .gitignore (chứa IP). Prometheus tự nạp lại sau tối đa 1 phút, KHÔNG cần restart.
+# Mỗi mục là một VM. Các nhãn dưới đây xuất hiện trên mọi biểu đồ, cảnh báo và email.
+#   env      : luôn là cloud
+#   hostname : tên dễ đọc, DUY NHẤT cho mỗi VM (dashboard và email hiển thị tên này)
+#   provider : aws | gcp
+#   role     : vai trò tùy nhóm đặt (ví dụ web, app, db), có thể bỏ
+- targets: ["203.0.113.11:9100"]
+  labels:
+    env: cloud
+    hostname: vm-cloud-01
+    provider: aws
+    region: ap-southeast-1
+    role: web
+- targets: ["203.0.113.12:9100"]
+  labels:
+    env: cloud
+    hostname: vm-cloud-02
+    provider: aws
+    region: ap-southeast-1
+    role: app
+- targets: ["198.51.100.21:9100"]
+  labels:
+    env: cloud
+    hostname: vm-cloud-03
+    provider: gcp
+    region: asia-southeast1
+    role: db
