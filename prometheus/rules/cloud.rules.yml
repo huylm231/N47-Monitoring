@@ -1,0 +1,42 @@
+groups:
+  - name: n47_cloud_rules
+    rules:
+      # VM không còn nhận kết nối TCP (cổng SSH 22 từ Blackbox). Khác với NodeExporterDown:
+      # nếu cổng 22 còn mở mà exporter chết thì chỉ NodeExporterDown kích hoạt (VM vẫn sống).
+      - alert: CloudVmUnreachable
+        expr: probe_success{job="blackbox-tcp"} == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "VM {{ $labels.hostname }} ({{ $labels.instance }}) không kết nối được"
+          description: "Cổng SSH của VM không phản hồi: VM tắt, mất mạng hoặc firewall chặn. Cảnh báo NodeExporterDown của cùng VM được Alertmanager ức chế."
+
+      # Từ 2 Cloud VM trở lên mất Node Exporter cùng lúc: có thể là sự cố mạng chung chứ không phải lỗi từng máy.
+      - alert: CloudFleetMajorityDown
+        expr: count(up{job="node-exporter",env="cloud"} == 0) >= 2
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Từ 2 Cloud VM trở lên không scrape được"
+          description: "Có {{ $value }} Cloud VM mất kết nối Node Exporter. Kiểm tra đường mạng từ máy giám sát và firewall trước khi kiểm tra từng VM."
+
+      # CPU steal: phần CPU bị hypervisor lấy. Chỉ có ý nghĩa trên máy ảo.
+      - alert: CloudCpuStealHigh
+        expr: avg by (env, hostname, instance) (rate(node_cpu_seconds_total{mode="steal",env="cloud"}[5m])) * 100 > 10
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "CPU steal cao trên {{ $labels.hostname }} ({{ $labels.instance }})"
+          description: "CPU steal {{ $value | printf \"%.1f\" }}% (> 10%). VM đang bị hypervisor giới hạn CPU (credit hoặc noisy neighbor)."
+
+      # VM khởi động lại (thời điểm boot đổi trong 10 phút qua).
+      - alert: HostRebooted
+        expr: changes(node_boot_time_seconds{job="node-exporter"}[10m]) > 0
+        labels:
+          severity: info
+        annotations:
+          summary: "{{ $labels.hostname }} ({{ $labels.instance }}) vừa khởi động lại"
+          description: "Thời điểm boot của máy thay đổi trong 10 phút qua."
