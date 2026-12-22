@@ -40,6 +40,10 @@ services:
     security_opt:
       - no-new-privileges:true
     restart: unless-stopped
+    volumes:
+      - /:/host:ro,rslave
+    command:
+      - '--path.rootfs=/host'
 
   cadvisor:
     image: gcr.io/cadvisor/cadvisor:v0.49.1
