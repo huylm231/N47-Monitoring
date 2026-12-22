@@ -16,7 +16,7 @@ route:
 receivers:
 - name: 'default-receiver'
     email_configs:
-- to: 'nguyenhoangtuan2b@gmail.com'
+      - to: 'nguyenhoangtuan2b@gmail.com'
         send_resolved: true
         headers:
           Subject: '[N47-Monitoring] {{ .Status | toUpper }} · {{ .CommonLabels.alertname }} · tuan-VirtualBox'
