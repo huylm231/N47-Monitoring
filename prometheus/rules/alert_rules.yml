@@ -1,83 +1,83 @@
 groups:
-  - name: n47_alert_rules
+- name: n47_alert_rules
     rules:
-      - alert: HostHighCpuUsage
+- alert: HostHighCpuUsage
         expr: 100 - (avg by (instance) (rate(node_cpu_seconds_total{mode="idle"}[5m])) * 100) > 80
         for: 1m
         labels:
           severity: warning
         annotations:
-          summary: "CPU usage is high on {{ $labels.instance }}"
-          description: "CPU usage has exceeded 80% (current value: {{ $value }}%)"
+          summary: "Mức sử dụng CPU cao trên {{ $labels.instance }}"
+          description: "Mức sử dụng CPU đã vượt 80% trong 1 phút (giá trị hiện tại: {{ printf \"%.2f\" $value }}%)."
 
-      - alert: HostCPUHighCritical
+- alert: HostCPUHighCritical
         expr: 100 - (avg by (instance) (rate(node_cpu_seconds_total{mode="idle"}[5m])) * 100) > 90
         for: 5m
-        labels: 
+        labels:
           severity: critical
         annotations:
-          summary: "Host CPU high critical (instance {{ $labels.instance }})"
-          description: "CPU usage is above 90% for more than 5 minutes."
+          summary: "CPU máy chủ ở mức nghiêm trọng (máy chủ {{ $labels.instance }})"
+          description: "Mức sử dụng CPU vượt 90% liên tục hơn 5 phút (giá trị hiện tại: {{ printf \"%.2f\" $value }}%)."
 
-      - alert: HostMemoryHighWarning
+- alert: HostMemoryHighWarning
         expr: 100 * (1 - (node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes)) > 85
         for: 2m
         labels:
           severity: warning
         annotations:
-          summary: "Host high memory usage (instance {{$labels.instance }})"
-          description: "RAM usage is above 85% (current value is {{ $value }}%)"
+          summary: "Mức sử dụng RAM cao trên máy chủ {{ $labels.instance }}"
+          description: "Mức sử dụng RAM vượt 85% trong 2 phút (giá trị hiện tại: {{ printf \"%.2f\" $value }}%)."
 
-      - alert: HostOutOfDiskSpace
-        expr: (node_filesystem_avail_bytes{device="/dev/sda3"} / node_filesystem_size_bytes{device="/dev/sda3"}) * 100 < 15
-        for: 1m
-        labels:
-          severity: critical
-        annotations:
-          summary: "Disk space is running low on {{ $labels.instance }}"
-          description: "Root partition free space is below 15% (current value: {{ $value }}%)"
-
-      - alert: NodeExporterDown
-        expr: up{job="node-exporter"} == 0
-        for: 1m
-        labels:
-          severity: critical
-        annotations:
-          summary: "Node Exporter is down"
-          description: "Target node-exporter has been unreachable for me more than 1 minute."  
-
-      - alert: HostMemoryHighCritical
+- alert: HostMemoryHighCritical
         expr: (node_memory_MemTotal_bytes - node_memory_MemAvailable_bytes) / node_memory_MemTotal_bytes * 100 > 95
         for: 5m
         labels:
           severity: critical
         annotations:
-          summary: "Host memory high critical (instance {{ $labels.instance }})"
-          description: "RAM used > 95% liên tục trong 5 phút. Nguy cơ OOM cao, cần giải phóng hoặc giới hạn workload."
+          summary: "RAM máy chủ ở mức nghiêm trọng (máy chủ {{ $labels.instance }})"
+          description: "RAM sử dụng > 95% liên tục trong 5 phút. Nguy cơ OOM cao, cần giải phóng hoặc giới hạn khối lượng công việc."
 
-      - alert: HostDiskLowCritical
-        expr: node_filesystem_free_bytes{device="dev/sda3"} / node_filesystem_size_bytes{device="/dev/sda3"} * 100 < 10
+- alert: HostOutOfDiskSpace
+        expr: (node_filesystem_avail_bytes{fstype!~"tmpfs|overlay|squashfs|tracefs|nsfs",mountpoint="/"} / node_filesystem_size_bytes{fstype!~"tmpfs|overlay|squashfs|tracefs|nsfs",mountpoint="/"}) * 100 < 15
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Dung lượng ổ đĩa sắp hết trên {{ $labels.instance }}"
+          description: "Dung lượng trống phân vùng gốc dưới 15% (giá trị hiện tại: {{ printf \"%.2f\" $value }}%)."
+
+- alert: HostDiskLowCritical
+        expr: (node_filesystem_avail_bytes{fstype!~"tmpfs|overlay|squashfs|tracefs|nsfs",mountpoint="/"} / node_filesystem_size_bytes{fstype!~"tmpfs|overlay|squashfs|tracefs|nsfs",mountpoint="/"}) * 100 < 10
         for: 2m
         labels:
           severity: critical
         annotations:
-          summary: "Host disk low critical (instance {{ $labels.instance }})"
+          summary: "Dung lượng ổ đĩa ở mức nghiêm trọng (máy chủ {{ $labels.instance }})"
           description: "Dung lượng đĩa trống < 10% liên tục 2 phút. Cần dừng tác vụ ghi thử nghiệm và giải phóng dữ liệu."
 
-      - alert: EndpointDown
+- alert: NodeExporterDown
+        expr: up{job=~"node-exporter|aws-cloud"} == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Trình thu thập Node Exporter ngừng hoạt động (máy chủ {{ $labels.instance }})"
+          description: "Mục tiêu {{ $labels.job }} ({{ $labels.instance }}) không thể kết nối trong hơn 1 phút."
+      
+- alert: EndpointDown
         expr: probe_success == 0
         for: 1m
         labels:
           severity: critical
         annotations:
-          summary: "Endpoint down (instance {{ $labels.instance }})"
-          description: "Service/Endpoint không phản hồi (probe_success = 0) liên tục trong 1 phút."
+          summary: "Điểm cuối dịch vụ ngừng phản hồi (máy chủ {{ $labels.instance }})"
+          description: "Dịch vụ/Điểm cuối không phản hồi (probe_success = 0) liên tục trong 1 phút."
 
-      - alert: ContainerMemoryHigh
+- alert: ContainerMemoryHigh
         expr: container_memory_working_set_bytes{container!=""} / container_spec_memory_limit_bytes{container!=""} * 100 > 90
         for: 2m
         labels:
           severity: warning
         annotations:
-          summary: "Container memory high (container {{ $labels.container }})"
-          description: "Working set / memory limit của container > 90% liên tục trong 5 phút."   
+          summary: "Bộ nhớ vùng chứa cao (vùng chứa {{ $labels.container }})"
+          description: "Tỷ lệ bộ nhớ làm việc / giới hạn của vùng chứa > 90% liên tục trong 2 phút."
