@@ -90,19 +90,19 @@ receivers:
             </tr>
           </table>
 inhibit_rules:
-- source_matchers:
-  - severity = "critical"
+  - source_matchers:
+      - severity = "critical"
     target_matchers:
-- severity = "warning"
+      - severity = "warning"
     equal: ['alertgroup', 'instance', 'job']
-- source_matchers:
-  - alertname =~ "NodeExporterDown|AWSInstanceDown"
-  - severity = "critical"
+  - source_matchers:
+      - alertname =~ "NodeExporterDown|AWSInstanceDown"
+      - severity = "critical"
     target_matchers:
-- alertname =~ ".*CPU.*|.*Memory.*|.*Disk.*"
+      - alertname =~ ".*CPU.*|.*Memory.*|.*Disk.*"
     equal: ['instance', 'job']
-- source_matchers:
-  - alertname = "AWSInstanceDown"
+  - source_matchers:
+      - alertname = "AWSInstanceDown"
     target_matchers:
-- alertname = "EndpointDown"
+      - alertname = "EndpointDown"
     equal: ['environment']
