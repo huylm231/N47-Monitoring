@@ -43,7 +43,7 @@ services:
       - no-new-privileges:true
     restart: unless-stopped
     volumes:
-      - /:/host:ro,rslave
+      - /:/host:ro    
     command:
       - '--path.rootfs=/host'
 
