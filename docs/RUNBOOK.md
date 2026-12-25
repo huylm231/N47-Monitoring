@@ -1,13 +1,13 @@
 # Runbook - Hướng Dẫn Vận Hành & Xử Lý Sự Cố (N47-Monitoring)
 
-Tài liệu này mô tả quy trình chẩn đoán, xử lý và khắc phục sự cố đối với các cảnh báo (Alerts) trong hệ thống giám sát Prometheus/Grafana của nhóm N47.
+Tài liệu này mô tả quy trình chẩn đoán, xử lý và khắc phục sự cố đối với các cảnh báo (Alerts) trong hệ thống giám sát Prometheus/Grafana/Alertmanager của nhóm N47 (có áp dụng gom nhóm và ức chế `inhibit_rules` để tránh bão thông báo).
 
 ---
 
 ## 1. Nhóm Cảnh Báo CPU (`HostHighCpuUsage` / `HostCPUHighCritical`)
 - **Mức độ:** 
   - *Warning:* CPU >80% liên tục 1 phút (`HostHighCpuUsage`).
-  - *Critical:* CPU >90% liên tục 5 phút (`HostCPUHighCritical`).
+  - *Critical:* CPU >90% liên tục 5 phút (`HostCPUHighCritical`, ức chế `HostHighCpuUsage` cùng ngữ cảnh).
 - **Nguyên nhân phổ biến:** Tiến trình chạy ngầm, vòng lặp vô hạn trong ứng dụng, hoặc quá tải tác vụ xử lý trên server.
 - **Quy trình xử lý:**
   1. SSH vào server và chạy lệnh kiểm tra tiến trình ngốn CPU cao nhất:
@@ -21,14 +21,14 @@ Tài liệu này mô tả quy trình chẩn đoán, xử lý và khắc phục s
      kill -15 <PID>  # Dừng mềm
      kill -9 <PID>   # Buộc dừng (nếu cần)
      ```
-  3. Kiểm tra các container Docker liên quan: `docker stats`.
+  3. Kiểm tra các container Docker liên quan: `docker stats --no-stream`.
 
 ---
 
 ## 2. Nhóm Cảnh Báo RAM (`HostMemoryHighWarning` / `HostMemoryHighCritical` / `ContainerMemoryHigh`)
 - **Mức độ:** 
-  - *Warning:* RAM Host >80% hoặc Container >90%.
-  - *Critical:* RAM Host >85% liên tục 5 phút (`HostMemoryHighCritical`). Nguy cơ OOM (Out Of Memory) cao.
+  - *Warning:* RAM Host >80% hoặc Container vượt ngưỡng (`ContainerMemoryHigh`).
+  - *Critical:* RAM Host >85% liên tục 5 phút (`HostMemoryHighCritical`, ức chế `HostMemoryHighWarning`). Nguy cơ OOM (Out Of Memory) cao.
 - **Nguyên nhân phổ biến:** Rò rỉ bộ nhớ (Memory Leak), phân bổ giới hạn RAM container quá thấp, hoặc các dịch vụ database/cache chiếm hết tài nguyên.
 - **Quy trình xử lý:**
   1. Kiểm tra dung lượng RAM thực tế của hệ thống:
@@ -46,13 +46,13 @@ Tài liệu này mô tả quy trình chẩn đoán, xử lý và khắc phục s
 
 ## 3. Nhóm Cảnh Báo Đĩa (`HostOutOfDiskSpace` / `HostDiskLowCritical`)
 - **Mức độ:** 
-  - *Warning/Critical:* Dung lượng trống phân vùng `/` dưới 15% (`HostOutOfDiskSpace`).
-  - *Critical:* Dung lượng trống dưới 10% liên tục 2 phút (`HostDiskLowCritical`). Cần dừng tác vụ ghi thử nghiệm ngay lập tức.
-- **Nguyên nhân phổ biến:** File log hệ thống phình to, dữ liệu database tích tụ, hoặc rác Docker (image/volume cũ chưa dọn).
+  - *Warning:* Dung lượng trống thiết bị `device="/dev/sda3"` dưới 15% (`HostOutOfDiskSpace`).
+  - *Critical:* Dung lượng trống `device="/dev/sda3"` dưới 10% liên tục 2 phút (`HostDiskLowCritical`, ức chế `HostOutOfDiskSpace`). Cần dừng tác vụ ghi thử nghiệm ngay lập tức.
+- **Nguyên nhân phổ biến:** File log hệ thống phình to, dữ liệu database tích tụ, file test tạm chưa xóa, hoặc rác Docker (image/volume cũ chưa dọn).
 - **Quy trình xử lý:**
   1. Kiểm tra dung lượng phân vùng đĩa:
      ```bash
-     df -h /
+     df -hT /dev/sda3
      ```
   2. Tìm các thư mục chiếm dung lượng lớn:
      ```bash
@@ -60,14 +60,14 @@ Tài liệu này mô tả quy trình chẩn đoán, xử lý và khắc phục s
      ```
   3. Dọn dẹp rác Docker để giải phóng dung lượng đĩa lập tức:
      ```bash
-     docker system prune -a --volumes -f
+     docker image prune -a -f
      ```
-  4. Xóa các file log tạm thời không cần thiết trong `/var/log`.
+  4. Xóa file test tạm và các file log cũ không cần thiết trong `/var/log` (`journalctl --vacuum-time=3d`).
 
 ---
 
 ## 4. Nhóm Cảnh Báo Kết Nối (`NodeExporterDown` / `EndpointDown`)
-- **Mức độ:** Critical (Mất tín hiệu scrape hoặc probe_success = 0 liên tục trong 1 phút).
+- **Mức độ:** Critical (Mất tín hiệu scrape hoặc `probe_success = 0` liên tục trong 1 phút).
 - **Nguyên nhân phổ biến:** Container giám sát bị dừng, lỗi mạng nội bộ, hoặc service đích bị sập.
 - **Quy trình xử lý:**
   1. Kiểm tra trạng thái các container trong hệ thống:
