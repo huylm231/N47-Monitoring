@@ -74,7 +74,7 @@ groups:
           description: "Dịch vụ/Điểm cuối không phản hồi (probe_success = 0) liên tục trong 1 phút."
 
       - alert: ContainerMemoryHigh
-        expr: > (container_memory_working_set_bytes{container!=""}/(container_spec_memory_limit_bytes{container!=""} > 0)) * 100 > 90
+        expr:  container_memory_working_set_bytes{container!=""} / container_spec_memory_limit_bytes{container!=""} * 100 > 90
         for: 2m
         labels:
           severity: warning
