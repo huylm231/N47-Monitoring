@@ -5,11 +5,13 @@ services:
       - "--config.file=/etc/prometheus/prometheus.yml"
       - "--storage.tsdb.path=/prometheus"
       - "--storage.tsdb.retention.time=${PROMETHEUS_RETENTION_TIME:-7d}"
+      - "--web.external-url=http://localhost:9090"
     ports:
-      - "${PROMETHEUS_PORT:-9090}:9090"
+      - "127.0.0.1:${PROMETHEUS_PORT:-9090}:9090"
     volumes:
       - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
       - ./prometheus/rules:/etc/prometheus/rules:ro
+      - ./prometheus/targets:/etc/prometheus/targets:ro
       - prometheus_data:/prometheus
     depends_on:
       - node-exporter
@@ -36,7 +38,7 @@ services:
   node-exporter:
     image: prom/node-exporter:v1.9.1
     ports:
-      - "${NODE_EXPORTER_PORT:-9100}:9100"
+      - "127.0.0.1:${NODE_EXPORTER_PORT:-9100}:9100"
     security_opt:
       - no-new-privileges:true
     restart: unless-stopped
@@ -49,7 +51,7 @@ services:
     image: gcr.io/cadvisor/cadvisor:v0.49.1
     container_name: cadvisor
     ports:
-      - "${CADVISOR_PORT:-8080}:8080"
+      - "127.0.0.1:${CADVISOR_PORT:-8080}:8080"
     volumes:
       - /:/rootfs:ro
       - /var/run:/var/run:ro
@@ -61,7 +63,7 @@ services:
   grafana:
     image: grafana/grafana:12.1.0
     ports:
-      - "${GRAFANA_PORT:-3000}:3000"
+      - "127.0.0.1:${GRAFANA_PORT:-3000}:3000"
     environment:
       GF_SECURITY_ADMIN_USER: ${GRAFANA_ADMIN_USER:-admin}
       GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:-admin12345}
@@ -96,7 +98,7 @@ services:
     container_name: n47-blackbox-exporter
     restart: unless-stopped
     ports:
-      - "9115:9115"
+      - "127.0.0.1:9115:9115"
     volumes:
       - ./blackbox/blackbox.yml:/etc/blackbox_exporter/config.yml:ro
     command:
@@ -104,6 +106,29 @@ services:
     networks:
       - default
 
+  alertmanager:
+    image: prom/alertmanager:v0.28.1
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        [ -n "$$SMTP_USER" ] || { echo "Thieu SMTP_USER trong .env"; exit 1; }
+        TO="$${ALERT_EMAIL_TO:-$$SMTP_USER}"
+        sed -e "s|__SMTP_USER__|$$SMTP_USER|g" -e "s|__ALERT_EMAIL_TO__|$$TO|g" \
+          /etc/alertmanager/alertmanager.yml.tmpl > /alertmanager/alertmanager.generated.yml
+        exec /bin/alertmanager --config.file=/alertmanager/alertmanager.generated.yml --storage.path=/alertmanager
+    environment:
+      SMTP_USER: ${SMTP_USER:-}
+      ALERT_EMAIL_TO: ${ALERT_EMAIL_TO:-}
+      TZ: Asia/Ho_Chi_Minh
+    ports:
+      - "127.0.0.1:9093:9093"
+    volumes:
+      - ./alertmanager/alertmanager.yml.tmpl:/etc/alertmanager/alertmanager.yml.tmpl:ro
+      - ./alertmanager/secrets:/etc/alertmanager/secrets:ro
+      - alertmanager_data:/alertmanager
+    restart: unless-stopped
+
 volumes:
   prometheus_data:
   grafana_data:
+  alertmanager_data:
