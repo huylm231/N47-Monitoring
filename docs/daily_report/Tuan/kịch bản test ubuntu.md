@@ -78,7 +78,7 @@ stress-ng --vm 2 --vm-bytes <PER_WORKER_MB>M --vm-keep --timeout 120s --metrics-
 Tăng lượng RAM cấp phát cho 2 worker để đẩy tổng RAM dùng vượt **85%** trong **120 giây** (giữ nhỏ hơn phần `available` thực tế để tránh OOM Killer):
 ```bash
 free -m
-stress-ng --vm 2 --vm-bytes <PER_WORKER_MB>M --vm-keep --timeout 120s --metrics-brief
+stress-ng --vm 2 --vm-bytes "$(( $(awk '/MemTotal:/{print $2}' /proc/meminfo) * 99 / 100 / 2 / 1024 ))M" --vm-keep --timeout 150s --metrics-brief
 ```
 
 ### 2. Hiện tượng quan sát trên hệ thống
@@ -86,7 +86,7 @@ stress-ng --vm 2 --vm-bytes <PER_WORKER_MB>M --vm-keep --timeout 120s --metrics-
 - `HostMemoryHighCritical` chuyển sang `pending` rồi `firing` trên Prometheus, ức chế `HostMemoryHighWarning` và xuất hiện trên Alertmanager.
 
 ### 3. Lệnh dừng / Phục hồi
-- Tiến trình **tự dừng sau 120 giây**.
+- Tiến trình **tự dừng sau 150 giây**.
 - Nếu cần dừng ngay lập tức:
   ```bash
   pkill -f stress-ng
