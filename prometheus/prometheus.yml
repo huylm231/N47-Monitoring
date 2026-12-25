@@ -44,19 +44,17 @@ scrape_configs:
           provider: "docker-desktop"
 
   # ---- CLOUD VM: BỎ COMMENT khối này sau khi VM đã cài Node Exporter và mở firewall ----
-      # Thay <CLOUD_VM_IP> bằng public IP (hoặc IP tĩnh) của VM.
-      # - targets: ["<CLOUD_VM_IP>:9100"]
-      #   labels:
-      #     env: "cloud"
-      #     hostname: "vm-cloud-01"
-      #     provider: "aws"            # aws | gcp
-      #     region: "ap-southeast-1"   # đổi theo region thực tế
-      
-  # ---------------------------------------------------------------------------
-  # JOB PHỤ TRỢ (tùy chọn) – bỏ comment khi TV2 thêm service vào compose.
-  # Tên host phải TRÙNG với tên service trong docker-compose.yml.
-  # ---------------------------------------------------------------------------
-
+  # ---- CLOUD VM AWS ----
+  - job_name: "cloud-vm"
+    scrape_interval: 15s
+    static_configs:
+      - targets: ["16.178.218.223:9100"]
+        labels:
+          env: "cloud"
+          hostname: "vm-cloud-01"
+          provider: "aws"
+          region: "ap-southeast-2"
+          
   # ---- cAdvisor: metric container ----
   - job_name: "cadvisor"
     scrape_interval: 15s
