@@ -9,3 +9,5 @@ alertmanager/secrets/*
 !alertmanager/secrets/*.example
 test_alert.json
 *.pem
+# Danh sách IP Cloud VM (dùng file .example làm mẫu)
+prometheus/targets/cloud.yml

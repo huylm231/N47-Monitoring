@@ -13,13 +13,30 @@ route:
   repeat_interval: 4h
   receiver: 'default-receiver'
 
+inhibit_rules:
+  # VM không kết nối được thì bỏ qua cảnh báo Node Exporter của chính VM đó (cùng nguyên nhân gốc).
+  # Mọi VM phải có nhãn hostname duy nhất, nếu không các VM thiếu nhãn sẽ ức chế lẫn nhau.
+  - source_matchers: ['alertname="CloudVmUnreachable"']
+    target_matchers: ['alertname="NodeExporterDown"']
+    equal: ['hostname']
+  # Mức critical thay thế mức warning cùng loại trên cùng máy (giảm email trùng khi có nhiều VM)
+  - source_matchers: ['alertname="HostCPUHighCritical"']
+    target_matchers: ['alertname="HostHighCpuUsage"']
+    equal: ['instance']
+  - source_matchers: ['alertname="HostMemoryHighCritical"']
+    target_matchers: ['alertname="HostMemoryHighWarning"']
+    equal: ['instance']
+  - source_matchers: ['alertname="HostDiskLowCritical"']
+    target_matchers: ['alertname="HostOutOfDiskSpace"']
+    equal: ['instance', 'device']
+
 receivers:
   - name: 'default-receiver'
     email_configs:
       - to: '__ALERT_EMAIL_TO__'
         send_resolved: true
         headers:
-          Subject: '[N4.7] {{ if eq .Status "firing" }}CẢNH BÁO{{ else }}ĐÃ KHẮC PHỤC{{ end }} - {{ .CommonLabels.alertname }}{{ if .CommonLabels.env }} ({{ .CommonLabels.env }}){{ end }}'
+          Subject: '[N4.7] {{ if eq .Status "firing" }}CẢNH BÁO{{ else }}ĐÃ KHẮC PHỤC{{ end }} - {{ .CommonLabels.alertname }}{{ if .CommonLabels.env }} ({{ .CommonLabels.env }}){{ end }}{{ if .CommonLabels.hostname }} [{{ .CommonLabels.hostname }}]{{ end }}'
         html: |
           <div style="background:#f4f5f7;padding:24px 12px;font-family:'Segoe UI',Helvetica,Arial,sans-serif;">
             <table role="presentation" width="640" align="center" cellpadding="0" cellspacing="0" style="width:100%;max-width:640px;background:#ffffff;border:1px solid #e3e5e8;border-top:4px solid {{ if eq .Status "firing" }}#b91c1c{{ else }}#15803d{{ end }};">
