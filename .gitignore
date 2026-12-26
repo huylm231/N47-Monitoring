@@ -4,3 +4,10 @@ __pycache__/
 .venv/
 venv/
 .DS_Store
+alertmanager/secrets/*
+!alertmanager/secrets/.gitkeep
+!alertmanager/secrets/*.example
+test_alert.json
+*.pem
+# Danh sách IP Cloud VM (dùng file .example làm mẫu)
+prometheus/targets/cloud.yml

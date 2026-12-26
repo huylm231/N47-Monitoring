@@ -178,7 +178,7 @@
           },
           "editorMode": "code",
           "expr": "up",
-          "legendFormat": "{{job}}",
+          "legendFormat": "{{job}} - {{instance}}",
           "range": true,
           "refId": "A"
         }

@@ -38,17 +38,22 @@ scrape_configs:
   - job_name: "node-exporter"
     static_configs:
       - targets: ["node-exporter:9100"]
-
-  # ---------------------------------------------------------------------------
-  # JOB PHỤ TRỢ (tùy chọn) – bỏ comment khi TV2 thêm service vào compose.
-  # Tên host phải TRÙNG với tên service trong docker-compose.yml.
-  # ---------------------------------------------------------------------------
-
+        labels:
+          env: "local"
+          hostname: "local-docker-host"
+          provider: "docker-desktop"
+    file_sd_configs:
+      - files: ["targets/cloud.yml"]
+        refresh_interval: 1m  
+          
   # ---- cAdvisor: metric container ----
   - job_name: "cadvisor"
     scrape_interval: 15s
     static_configs:
       - targets: ["cadvisor:8080"]
+        labels:
+          env: "local"
+          hostname: "local-docker-host"
 
   # ---- Blackbox Exporter: probe HTTP/HTTPS endpoint ----
 
@@ -60,8 +65,28 @@ scrape_configs:
       - targets:
           - http://prometheus:9090/-/healthy
           - http://grafana:3000/api/health
+          # - http://<CLOUD_VM_IP>:9100/metrics   # tùy chọn: probe endpoint Cloud (S12)
     relabel_configs:
       - source_labels: [__address__]
+        target_label: __param_target
+      - source_labels: [__param_target]
+        target_label: instance
+      - target_label: __address__
+        replacement: blackbox-exporter:9115
+
+  # ---- Blackbox TCP: kiểm tra Cloud VM còn nhận kết nối (cổng SSH 22), dùng chung file targets/cloud.yml ----
+  # Để phân biệt "VM/mạng chết" với "chỉ Node Exporter chết". Cần mở cổng 22 từ IP laptop trong firewall của VM.
+  - job_name: "blackbox-tcp"
+    metrics_path: /probe
+    params:
+      module: [tcp_connect]
+    file_sd_configs:
+      - files: ["targets/cloud.yml"]
+        refresh_interval: 1m
+    relabel_configs:
+      - source_labels: [__address__]
+        regex: '(.+):\d+'
+        replacement: '${1}:22'
         target_label: __param_target
       - source_labels: [__param_target]
         target_label: instance
@@ -71,4 +96,4 @@ scrape_configs:
 alerting:
   alertmanagers:
     - static_configs:
-        - targets: ["172.17.0.1:9093"]
+        - targets: ["alertmanager:9093"]

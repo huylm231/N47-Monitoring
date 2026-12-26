@@ -1,0 +1,130 @@
+global:
+  resolve_timeout: 5m
+  smtp_smarthost: 'smtp.gmail.com:587'
+  smtp_from: '__SMTP_USER__'
+  smtp_auth_username: '__SMTP_USER__'
+  smtp_auth_password_file: '/etc/alertmanager/secrets/smtp_password'
+  smtp_require_tls: true
+
+route:
+  group_by: ['alertname', 'job', 'instance']
+  group_wait: 30s
+  group_interval: 5m
+  repeat_interval: 4h
+  receiver: 'default-receiver'
+
+inhibit_rules:
+  # VM không kết nối được thì bỏ qua cảnh báo Node Exporter của chính VM đó (cùng nguyên nhân gốc).
+  # Mọi VM phải có nhãn hostname duy nhất, nếu không các VM thiếu nhãn sẽ ức chế lẫn nhau.
+  - source_matchers: ['alertname="CloudVmUnreachable"']
+    target_matchers: ['alertname="NodeExporterDown"']
+    equal: ['hostname']
+  # Mức critical thay thế mức warning cùng loại trên cùng máy (giảm email trùng khi có nhiều VM)
+  - source_matchers: ['alertname="HostCPUHighCritical"']
+    target_matchers: ['alertname="HostHighCpuUsage"']
+    equal: ['instance']
+  - source_matchers: ['alertname="HostMemoryHighCritical"']
+    target_matchers: ['alertname="HostMemoryHighWarning"']
+    equal: ['instance']
+  - source_matchers: ['alertname="HostDiskLowCritical"']
+    target_matchers: ['alertname="HostOutOfDiskSpace"']
+    equal: ['instance', 'device']
+
+receivers:
+  - name: 'default-receiver'
+    email_configs:
+      - to: '__ALERT_EMAIL_TO__'
+        send_resolved: true
+        headers:
+          Subject: '[N4.7] {{ if eq .Status "firing" }}CẢNH BÁO{{ else }}ĐÃ KHẮC PHỤC{{ end }} - {{ .CommonLabels.alertname }}{{ if .CommonLabels.env }} ({{ .CommonLabels.env }}){{ end }}{{ if .CommonLabels.hostname }} [{{ .CommonLabels.hostname }}]{{ end }}'
+        html: |
+          <div style="background:#f4f5f7;padding:24px 12px;font-family:'Segoe UI',Helvetica,Arial,sans-serif;">
+            <table role="presentation" width="640" align="center" cellpadding="0" cellspacing="0" style="width:100%;max-width:640px;background:#ffffff;border:1px solid #e3e5e8;border-top:4px solid {{ if eq .Status "firing" }}#b91c1c{{ else }}#15803d{{ end }};">
+              <tr>
+                <td style="padding:24px 28px 8px;">
+                  <div style="font-size:11px;letter-spacing:1.5px;color:#6b7280;text-transform:uppercase;">N4.7 Monitoring</div>
+                  <div style="font-size:22px;font-weight:600;color:#111827;margin-top:6px;">{{ .CommonLabels.alertname }}</div>
+                  <div style="margin-top:10px;font-size:13px;">
+                    <span style="color:{{ if eq .Status "firing" }}#b91c1c{{ else }}#15803d{{ end }};font-weight:600;letter-spacing:0.5px;">{{ if eq .Status "firing" }}CẢNH BÁO ĐANG KÍCH HOẠT{{ else }}ĐÃ KHẮC PHỤC{{ end }}</span>
+                    <span style="color:#9ca3af;"> &nbsp;|&nbsp; </span>
+                    <span style="color:#4b5563;">{{ len .Alerts }} cảnh báo ({{ len .Alerts.Firing }} đang kích hoạt, {{ len .Alerts.Resolved }} đã khắc phục)</span>
+                  </div>
+                </td>
+              </tr>
+
+              {{ range .Alerts }}
+              <tr>
+                <td style="padding:16px 28px 8px;">
+                  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;font-size:13px;color:#1f2937;border-top:1px solid #e5e7eb;">
+                    <tr>
+                      <td style="padding:10px 0;width:140px;color:#6b7280;border-bottom:1px solid #f0f1f3;">Trạng thái</td>
+                      <td style="padding:10px 0;font-weight:600;color:{{ if eq .Status "firing" }}#b91c1c{{ else }}#15803d{{ end }};border-bottom:1px solid #f0f1f3;">{{ if eq .Status "firing" }}ĐANG CẢNH BÁO{{ else }}ĐÃ KHẮC PHỤC{{ end }}</td>
+                    </tr>
+                    <tr>
+                      <td style="padding:10px 0;color:#6b7280;border-bottom:1px solid #f0f1f3;">Mức độ</td>
+                      <td style="padding:10px 0;font-weight:600;border-bottom:1px solid #f0f1f3;">{{ if eq .Labels.severity "critical" }}NGHIÊM TRỌNG{{ else if eq .Labels.severity "warning" }}CẢNH BÁO{{ else if eq .Labels.severity "info" }}THÔNG TIN{{ else if .Labels.severity }}{{ .Labels.severity | toUpper }}{{ else }}-{{ end }}</td>
+                    </tr>
+                    <tr>
+                      <td style="padding:10px 0;color:#6b7280;border-bottom:1px solid #f0f1f3;">Môi trường</td>
+                      <td style="padding:10px 0;border-bottom:1px solid #f0f1f3;">{{ if eq .Labels.env "cloud" }}Cloud{{ else if eq .Labels.env "local" }}Máy cục bộ (Local){{ else if .Labels.env }}{{ .Labels.env }}{{ else }}-{{ end }}</td>
+                    </tr>
+                    <tr>
+                      <td style="padding:10px 0;color:#6b7280;border-bottom:1px solid #f0f1f3;">Máy chủ</td>
+                      <td style="padding:10px 0;border-bottom:1px solid #f0f1f3;">{{ if .Labels.hostname }}{{ .Labels.hostname }}{{ else }}-{{ end }}</td>
+                    </tr>
+                    <tr>
+                      <td style="padding:10px 0;color:#6b7280;border-bottom:1px solid #f0f1f3;">Instance</td>
+                      <td style="padding:10px 0;font-family:Consolas,monospace;border-bottom:1px solid #f0f1f3;">{{ if .Labels.instance }}{{ .Labels.instance }}{{ else }}-{{ end }}</td>
+                    </tr>
+                    <tr>
+                      <td style="padding:10px 0;color:#6b7280;border-bottom:1px solid #f0f1f3;">Job</td>
+                      <td style="padding:10px 0;border-bottom:1px solid #f0f1f3;">{{ if .Labels.job }}{{ .Labels.job }}{{ else }}-{{ end }}</td>
+                    </tr>
+                    <tr>
+                      <td style="padding:10px 0;color:#6b7280;border-bottom:1px solid #f0f1f3;">Tóm tắt</td>
+                      <td style="padding:10px 0;border-bottom:1px solid #f0f1f3;">{{ if .Annotations.summary }}{{ .Annotations.summary }}{{ else }}-{{ end }}</td>
+                    </tr>
+                    <tr>
+                      <td style="padding:10px 0;color:#6b7280;border-bottom:1px solid #f0f1f3;vertical-align:top;">Mô tả</td>
+                      <td style="padding:10px 0;line-height:1.5;border-bottom:1px solid #f0f1f3;">{{ if .Annotations.description }}{{ .Annotations.description }}{{ else }}-{{ end }}</td>
+                    </tr>
+                    <tr>
+                      <td style="padding:10px 0;color:#6b7280;border-bottom:1px solid #f0f1f3;">Bắt đầu</td>
+                      <td style="padding:10px 0;border-bottom:1px solid #f0f1f3;">{{ (.StartsAt.Add 25200000000000).Format "02/01/2006 15:04:05" }} (GMT+7)</td>
+                    </tr>
+                    {{ if eq .Status "resolved" }}
+                    <tr>
+                      <td style="padding:10px 0;color:#6b7280;border-bottom:1px solid #f0f1f3;">Kết thúc</td>
+                      <td style="padding:10px 0;border-bottom:1px solid #f0f1f3;">{{ (.EndsAt.Add 25200000000000).Format "02/01/2006 15:04:05" }} (GMT+7)</td>
+                    </tr>
+                    {{ end }}
+                    <tr>
+                      <td style="padding:10px 0;color:#6b7280;border-bottom:1px solid #f0f1f3;vertical-align:top;">Nhãn khác</td>
+                      <td style="padding:10px 0;font-family:Consolas,monospace;font-size:12px;color:#4b5563;line-height:1.6;border-bottom:1px solid #f0f1f3;">
+                        {{ range .Labels.SortedPairs }}{{ if and (ne .Name "alertname") (ne .Name "severity") (ne .Name "env") (ne .Name "hostname") (ne .Name "instance") (ne .Name "job") }}{{ .Name }}={{ .Value }}<br>{{ end }}{{ end }}
+                      </td>
+                    </tr>
+                    {{ if .Annotations.runbook_url }}
+                    <tr>
+                      <td style="padding:10px 0;color:#6b7280;border-bottom:1px solid #f0f1f3;">Runbook</td>
+                      <td style="padding:10px 0;border-bottom:1px solid #f0f1f3;"><a href="{{ .Annotations.runbook_url }}" style="color:#1d4ed8;text-decoration:none;">{{ .Annotations.runbook_url }}</a></td>
+                    </tr>
+                    {{ end }}
+                    {{ if .GeneratorURL }}
+                    <tr>
+                      <td style="padding:10px 0;color:#6b7280;">Truy vấn</td>
+                      <td style="padding:10px 0;"><a href="{{ .GeneratorURL }}" style="color:#1d4ed8;text-decoration:none;">Xem trên Prometheus</a></td>
+                    </tr>
+                    {{ end }}
+                  </table>
+                </td>
+              </tr>
+              {{ end }}
+
+              <tr>
+                <td style="padding:16px 28px 22px;border-top:1px solid #e5e7eb;font-size:11px;color:#9ca3af;line-height:1.5;">
+                  Email tự động từ hệ thống giám sát N4.7 (Prometheus + Alertmanager). Vui lòng không trả lời email này.
+                </td>
+              </tr>
+            </table>
+          </div>
