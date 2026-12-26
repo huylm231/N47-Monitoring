@@ -7,8 +7,8 @@ groups:
         labels:
           severity: warning
         annotations:
-          summary: "CPU usage is high on {{ $labels.instance }}"
-          description: "CPU usage has exceeded 80% (current value: {{ $value }}%)"
+          summary: 'CPU cao trên {{ $labels.instance }}'
+          description: 'CPU vượt 80% (hiện tại: {{ printf "%.2f" $value }}%).'
 
       - alert: HostCPUHighCritical
         expr: 100 - (avg by (instance, env, hostname) (rate(node_cpu_seconds_total{mode="idle"}[5m])) * 100) > 90
@@ -16,8 +16,8 @@ groups:
         labels: 
           severity: critical
         annotations:
-          summary: "Host CPU high critical (instance {{ $labels.instance }})"
-          description: "CPU usage is above 90% for more than 5 minutes."
+           summary: 'CPU ở mức nghiêm trọng trên {{ $labels.instance }}'
+           description: 'CPU vượt 90% liên tục hơn 5 phút (hiện tại: {{ printf "%.2f" $value }}%).'
 
       - alert: HostMemoryHighWarning
         expr: 100 * (1 - (node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes)) > 85
@@ -25,8 +25,8 @@ groups:
         labels:
           severity: warning
         annotations:
-          summary: "Host high memory usage (instance {{$labels.instance }})"
-          description: "RAM usage is above 85% (current value is {{ $value }}%)"
+          summary: 'RAM cao trên {{ $labels.instance }}'
+          description: 'RAM sử dụng vượt 85% (hiện tại: {{ printf "%.2f" $value }}%).'
 
       - alert: HostOutOfDiskSpace
         expr: |
@@ -38,8 +38,8 @@ groups:
         labels:
           severity: warning
         annotations:
-          summary: "Disk space is running low on {{ $labels.instance }} ({{ $labels.device }})"
-          description: "Filesystem {{ $labels.device }} free space is below 15% (current value: {{ $value }}%)"
+          summary: 'Ổ đĩa sắp đầy trên {{ $labels.instance }} ({{ $labels.device }})'
+          description: 'Dung lượng trống dưới 15% (còn: {{ printf "%.2f" $value }}%).'
 
       - alert: NodeExporterDown
         expr: up{job="node-exporter"} == 0
@@ -47,8 +47,8 @@ groups:
         labels:
           severity: critical
         annotations:
-          summary: "Node Exporter is down on {{ $labels.hostname }} ({{ $labels.instance }})"
-          description: "Target node-exporter has been unreachable for more than 1 minute."  
+          summary: 'Node Exporter ngừng hoạt động trên {{ $labels.hostname }} ({{ $labels.instance }})'
+          description: 'Không thu thập được số liệu từ Node Exporter hơn 1 phút.'  
 
       - alert: MonitoringTargetDown
         expr: up{job!="node-exporter"} == 0
@@ -56,8 +56,8 @@ groups:
         labels:
           severity: critical
         annotations:
-          summary: "Target {{ $labels.job }} ({{ $labels.instance }}) is down"
-          description: "Prometheus cannot scrape {{ $labels.job }}/{{ $labels.instance }} for more than 1 minute."
+          summary: 'Mục tiêu giám sát {{ $labels.job }} ({{ $labels.instance }}) ngừng hoạt động'
+          description: 'Prometheus không thu thập được số liệu từ mục tiêu này hơn 1 phút.'
 
       - alert: HostMemoryHighCritical
         expr: (node_memory_MemTotal_bytes - node_memory_MemAvailable_bytes) / node_memory_MemTotal_bytes * 100 > 95
@@ -65,8 +65,8 @@ groups:
         labels:
           severity: critical
         annotations:
-          summary: "Host memory high critical (instance {{ $labels.instance }})"
-          description: "RAM used > 95% liên tục trong 5 phút. Nguy cơ OOM cao, cần giải phóng hoặc giới hạn workload."
+          summary: 'RAM ở mức nghiêm trọng trên {{ $labels.instance }}'
+          description: 'RAM sử dụng vượt 95% liên tục 5 phút (hiện tại: {{ printf "%.2f" $value }}%). Nguy cơ hết bộ nhớ (OOM).'
 
       - alert: HostDiskLowCritical
         expr: |
@@ -78,8 +78,8 @@ groups:
         labels:
           severity: critical
         annotations:
-          summary: "Host disk low critical (instance {{ $labels.instance }})"
-          description: "Dung lượng đĩa trống < 10% liên tục 2 phút. Cần dừng tác vụ ghi thử nghiệm và giải phóng dữ liệu."
+          summary: 'Ổ đĩa gần hết chỗ trên {{ $labels.instance }} ({{ $labels.device }})'
+          description: 'Dung lượng trống dưới 10% (còn: {{ printf "%.2f" $value }}%). Cần giải phóng dữ liệu.'
 
       - alert: EndpointDown
         expr: probe_success{job="blackbox"} == 0
@@ -87,8 +87,8 @@ groups:
         labels:
           severity: critical
         annotations:
-          summary: "Endpoint down (instance {{ $labels.instance }})"
-          description: "Service/Endpoint không phản hồi (probe_success = 0) liên tục trong 1 phút."
+          summary: 'Dịch vụ không phản hồi: {{ $labels.instance }}'
+          description: 'Kiểm tra endpoint thất bại liên tục 1 phút.'
 
       - alert: ContainerMemoryHigh
         expr: (container_memory_working_set_bytes{id=~"/docker/.+"} / (container_spec_memory_limit_bytes{id=~"/docker/.+"} > 0)) * 100 > 90
@@ -96,5 +96,5 @@ groups:
         labels:
           severity: warning
         annotations:
-          summary: "Container memory high (container {{ $labels.id }})"
-          description: "Working set / memory limit của container > 90% liên tục trong 2 phút."   
+          summary: 'RAM container cao ({{ $labels.id }})'
+          description: 'Container dùng hơn 90% giới hạn RAM (hiện tại: {{ printf "%.2f" $value }}%).'   

@@ -384,7 +384,8 @@ N47-Monitoring/
 │   └── dashboards/
 │
 ├── alertmanager/
-│   └── alertmanager.yml
+│   ├──alertmanager.yml.tmpl
+│   └── secrets/
 │
 ├── docs/
 │   ├── architecture/

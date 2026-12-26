@@ -39,16 +39,28 @@ receivers:
           Subject: '[N4.7] {{ if eq .Status "firing" }}CẢNH BÁO{{ else }}ĐÃ KHẮC PHỤC{{ end }} - {{ .CommonLabels.alertname }}{{ if .CommonLabels.env }} ({{ .CommonLabels.env }}){{ end }}{{ if .CommonLabels.hostname }} [{{ .CommonLabels.hostname }}]{{ end }}'
         html: |
           <div style="background:#f4f5f7;padding:24px 12px;font-family:'Segoe UI',Helvetica,Arial,sans-serif;">
-            <table role="presentation" width="640" align="center" cellpadding="0" cellspacing="0" style="width:100%;max-width:640px;background:#ffffff;border:1px solid #e3e5e8;border-top:4px solid {{ if eq .Status "firing" }}#b91c1c{{ else }}#15803d{{ end }};">
+            <table role="presentation" width="640" align="center" cellpadding="0" cellspacing="0" style="width:100%;max-width:640px;background:#ffffff;border:1px solid #e3e5e8;">
               <tr>
-                <td style="padding:24px 28px 8px;">
-                  <div style="font-size:11px;letter-spacing:1.5px;color:#6b7280;text-transform:uppercase;">N4.7 Monitoring</div>
-                  <div style="font-size:22px;font-weight:600;color:#111827;margin-top:6px;">{{ .CommonLabels.alertname }}</div>
-                  <div style="margin-top:10px;font-size:13px;">
-                    <span style="color:{{ if eq .Status "firing" }}#b91c1c{{ else }}#15803d{{ end }};font-weight:600;letter-spacing:0.5px;">{{ if eq .Status "firing" }}CẢNH BÁO ĐANG KÍCH HOẠT{{ else }}ĐÃ KHẮC PHỤC{{ end }}</span>
-                    <span style="color:#9ca3af;"> &nbsp;|&nbsp; </span>
-                    <span style="color:#4b5563;">{{ len .Alerts }} cảnh báo ({{ len .Alerts.Firing }} đang kích hoạt, {{ len .Alerts.Resolved }} đã khắc phục)</span>
-                  </div>
+                <td align="center" style="padding:26px 28px 18px;border-bottom:3px double #374151;">
+                  <div style="font-size:12px;color:#4b5563;">NHÓM 17 · HỆ THỐNG GIÁM SÁT N4.7</div>
+                  <div style="font-size:20px;font-weight:700;color:#111827;margin-top:8px;">THÔNG BÁO SỰ CỐ HỆ THỐNG</div>
+                </td>
+              </tr>
+              <tr>
+                <td style="padding:20px 28px 8px;">
+                  <div style="font-size:16px;font-weight:600;line-height:1.5;color:#111827;">{{ if .CommonAnnotations.summary }}{{ .CommonAnnotations.summary }}{{ else }}{{ .CommonLabels.alertname }}{{ end }}</div>
+                  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:14px;border-collapse:collapse;font-size:12px;text-align:center;">
+                    <tr style="background:#f3f4f6;color:#4b5563;">
+                      <td style="padding:7px;border:1px solid #d1d5db;">Trạng thái</td>
+                      <td style="padding:7px;border:1px solid #d1d5db;">Đang kích hoạt</td>
+                      <td style="padding:7px;border:1px solid #d1d5db;">Đã khắc phục</td>
+                    </tr>
+                    <tr>
+                      <td style="padding:9px;border:1px solid #d1d5db;font-weight:700;color:{{ if eq .Status "firing" }}#991b1b{{ else }}#166534{{ end }};">{{ if eq .Status "firing" }}ĐANG KÍCH HOẠT{{ else }}ĐÃ KHẮC PHỤC{{ end }}</td>
+                      <td style="padding:9px;border:1px solid #d1d5db;">{{ len .Alerts.Firing }}</td>
+                      <td style="padding:9px;border:1px solid #d1d5db;">{{ len .Alerts.Resolved }}</td>
+                    </tr>
+                  </table>
                 </td>
               </tr>
 

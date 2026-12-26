@@ -20,14 +20,6 @@ global:
 rule_files:
   - "rules/*.yml"
 
-# -----------------------------------------------------------------------------
-# Alertmanager (TV5) – đang để comment, bật khi compose có service alertmanager
-# -----------------------------------------------------------------------------
-# alerting:
-#   alertmanagers:
-#     - static_configs:
-#         - targets: ["alertmanager:9093"]
-
 scrape_configs:
   # ---- Job bắt buộc 1: Prometheus tự giám sát ----
   - job_name: "prometheus"
