@@ -45,18 +45,6 @@ scrape_configs:
     file_sd_configs:
       - files: ["targets/cloud.yml"]
         refresh_interval: 1m  
-
-  # ---- CLOUD VM: BỎ COMMENT khối này sau khi VM đã cài Node Exporter và mở firewall ----
-  # ---- CLOUD VM AWS ----
-  - job_name: "cloud-vm"
-    scrape_interval: 15s
-    static_configs:
-      - targets: ["16.179.198.198:9100"]
-        labels:
-          env: "cloud"
-          hostname: "vm-cloud-01"
-          provider: "aws"
-          region: "ap-southeast-2"
           
   # ---- cAdvisor: metric container ----
   - job_name: "cadvisor"
