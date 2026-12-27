@@ -90,7 +90,7 @@
           "refId": "A"
         }
       ],
-      "title": "Server Uptime",
+      "title": "Thời gian hoạt động (Uptime)",
       "type": "stat"
     },
     {
@@ -160,7 +160,7 @@
           "refId": "A"
         }
       ],
-      "title": "CPU Utilization",
+      "title": "Mức sử dụng CPU (%)",
       "type": "gauge"
     },
     {
@@ -229,7 +229,7 @@
           "refId": "A"
         }
       ],
-      "title": "RAM Usage",
+      "title": "Mức sử dụng RAM (%)",
       "type": "gauge"
     },
     {
@@ -285,7 +285,7 @@
         "minVizHeight": 16,
         "minVizWidth": 8,
         "namePlacement": "auto",
-        "orientation": "auto",
+        "orientation": "horizontal",
         "reduceOptions": {
           "calcs": [
             "lastNotNull"
@@ -301,13 +301,13 @@
       "targets": [
         {
           "editorMode": "code",
-          "expr": "max by (instance, device) (100 * (1 - (node_filesystem_avail_bytes{job=~\"$job\", instance=~\"$instance\", fstype!~\"tmpfs|overlay|squashfs|tracefs|nsfs\"} / node_filesystem_size_bytes{job=~\"$job\", instance=~\"$instance\", fstype!~\"tmpfs|overlay|squashfs|tracefs|nsfs\"})))",
-          "legendFormat": "__auto",
+          "expr": "max by (instance, device) (100 * (1 - (node_filesystem_avail_bytes{job=~\"$job\", instance=~\"$instance\", device!=\"rawBridge\", fstype!~\"tmpfs|overlay|squashfs|tracefs|nsfs\"} / node_filesystem_size_bytes{job=~\"$job\", instance=~\"$instance\", device!=\"rawBridge\", fstype!~\"tmpfs|overlay|squashfs|tracefs|nsfs\"}))) > 0",
+          "legendFormat": "{{device}}",
           "range": true,
           "refId": "A"
         }
       ],
-      "title": "Disk Space Usage",
+      "title": "Dung lượng ổ đĩa đã dùng (%)",
       "type": "bargauge"
     },
     {
@@ -329,7 +329,7 @@
             "barAlignment": 0,
             "barWidthFactor": 0.6,
             "drawStyle": "line",
-            "fillOpacity": 0,
+            "fillOpacity": 15,
             "gradientMode": "none",
             "hideFrom": {
               "legend": false,
@@ -337,8 +337,8 @@
               "viz": false
             },
             "insertNulls": false,
-            "lineInterpolation": "linear",
-            "lineWidth": 1,
+            "lineInterpolation": "smooth",
+            "lineWidth": 2,
             "pointSize": 5,
             "scaleDistribution": {
               "type": "linear"
@@ -366,7 +366,8 @@
                 "value": 80
               }
             ]
-          }
+          },
+          "unit": "Bps"
         },
         "overrides": []
       },
@@ -379,8 +380,11 @@
       "id": 5,
       "options": {
         "legend": {
-          "calcs": [],
-          "displayMode": "list",
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ],
+          "displayMode": "table",
           "placement": "bottom",
           "showLegend": true
         },
@@ -395,7 +399,7 @@
         {
           "editorMode": "code",
           "expr": "sum by (instance) (rate(node_network_receive_bytes_total{job=~\"$job\", instance=~\"$instance\", device!~\"lo|docker.*|veth.*\"}[5m]))",
-          "legendFormat": "{{instance}} Download (Rx)",
+          "legendFormat": "{{instance}} Nhận (Rx)",
           "range": true,
           "refId": "A"
         },
@@ -409,16 +413,17 @@
           "hide": false,
           "instant": false,
           "interval": "",
-          "legendFormat": "{{instance}} Upload (Tx)",
+          "legendFormat": "{{instance}} Gửi (Tx)",
           "range": true,
           "refId": "B"
         }
       ],
-      "title": "Network Traffic (Rx / Tx)",
+      "title": "Lưu lượng mạng (Nhận / Gửi)",
       "type": "timeseries"
     }
   ],
   "preload": false,
+  "refresh": "10s",
   "schemaVersion": 41,
   "tags": [],
   "templating": {
@@ -469,7 +474,7 @@
         },
         "definition": "label_values(node_uname_info,job)",
         "includeAll": true,
-        "label": "Job",
+        "label": "Nhóm (Job)",
         "multi": true,
         "name": "job",
         "options": [],
@@ -499,7 +504,7 @@
         },
         "definition": "label_values(node_uname_info{job=~\"$job\",env=~\"$env\"},instance)",
         "includeAll": true,
-        "label": "Instance",
+        "label": "Máy chủ (Instance)",
         "multi": true,
         "name": "instance",
         "options": [],

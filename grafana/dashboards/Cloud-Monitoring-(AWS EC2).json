@@ -37,18 +37,18 @@
                                 "0": {
                                     "color": "red",
                                     "index": 1,
-                                    "text": "OFFLINE"
+                                    "text": "MẤT KẾT NỐI"
                                 },
                                 "1": {
                                     "color": "green",
                                     "index": 0,
-                                    "text": "ONLINE"
+                                    "text": "TRỰC TUYẾN"
                                 }
                             },
                             "type": "value"
                         }
                     ],
-                    "noValue": "WAITING EC2",
+                    "noValue": "ĐANG CHỜ EC2",
                     "thresholds": {
                         "mode": "absolute",
                         "steps": [
@@ -97,13 +97,13 @@
                         "uid": "prometheus"
                     },
                     "editorMode": "code",
-                    "expr": "up{job=\"aws-cloud\", instance=~\"$instance\"}",
+                    "expr": "up{job=~\"aws-cloud|cloud-vm\", instance=~\"$instance\"}",
                     "legendFormat": "__auto",
                     "range": true,
                     "refId": "A"
                 }
             ],
-            "title": "EC2 Status",
+            "title": "Trạng thái EC2",
             "type": "stat"
         },
         {
@@ -117,7 +117,7 @@
                         "mode": "thresholds"
                     },
                     "mappings": [],
-                    "noValue": "No data / EC2 not connected",
+                    "noValue": "Chưa có dữ liệu / Chưa kết nối EC2",
                     "thresholds": {
                         "mode": "absolute",
                         "steps": [
@@ -163,13 +163,13 @@
             "targets": [
                 {
                     "editorMode": "code",
-                    "expr": "time() - node_boot_time_seconds{job=\"aws-cloud\", instance=~\"$instance\"}",
+                    "expr": "time() - node_boot_time_seconds{job=~\"aws-cloud|cloud-vm\", instance=~\"$instance\"}",
                     "legendFormat": "__auto",
                     "range": true,
                     "refId": "A"
                 }
             ],
-            "title": "Server Uptime",
+            "title": "Thời gian hoạt động (Uptime)",
             "type": "stat"
         },
         {
@@ -184,7 +184,7 @@
                     },
                     "mappings": [],
                     "max": 100,
-                    "noValue": "No data / EC2 not connected",
+                    "noValue": "Chưa có dữ liệu / Chưa kết nối EC2",
                     "thresholds": {
                         "mode": "absolute",
                         "steps": [
@@ -232,13 +232,13 @@
             "targets": [
                 {
                     "editorMode": "code",
-                    "expr": "100 * (1 - avg by (instance) (rate(node_cpu_seconds_total{job=\"aws-cloud\", instance=~\"$instance\", mode=\"idle\"}[5m])))",
+                    "expr": "100 * (1 - avg by (instance) (rate(node_cpu_seconds_total{job=~\"aws-cloud|cloud-vm\", instance=~\"$instance\", mode=\"idle\"}[5m])))",
                     "legendFormat": "__auto",
                     "range": true,
                     "refId": "A"
                 }
             ],
-            "title": "CPU Usage",
+            "title": "Mức sử dụng CPU (%)",
             "type": "gauge"
         },
         {
@@ -253,7 +253,7 @@
                     },
                     "mappings": [],
                     "max": 100,
-                    "noValue": "No data / EC2 not connected",
+                    "noValue": "Chưa có dữ liệu / Chưa kết nối EC2",
                     "thresholds": {
                         "mode": "absolute",
                         "steps": [
@@ -301,13 +301,13 @@
             "targets": [
                 {
                     "editorMode": "code",
-                    "expr": "100 * (1 - (node_memory_MemAvailable_bytes{job=\"aws-cloud\", instance=~\"$instance\"} / node_memory_MemTotal_bytes{job=\"aws-cloud\", instance=~\"$instance\"}))",
+                    "expr": "100 * (1 - (node_memory_MemAvailable_bytes{job=~\"aws-cloud|cloud-vm\", instance=~\"$instance\"} / node_memory_MemTotal_bytes{job=~\"aws-cloud|cloud-vm\", instance=~\"$instance\"}))",
                     "legendFormat": "__auto",
                     "range": true,
                     "refId": "A"
                 }
             ],
-            "title": "RAM Usage",
+            "title": "Mức sử dụng RAM (%)",
             "type": "gauge"
         },
         {
@@ -322,7 +322,7 @@
                     },
                     "mappings": [],
                     "max": 100,
-                    "noValue": "No data / EC2 not connected",
+                    "noValue": "Chưa có dữ liệu / Chưa kết nối EC2",
                     "thresholds": {
                         "mode": "absolute",
                         "steps": [
@@ -363,7 +363,7 @@
                 "minVizHeight": 16,
                 "minVizWidth": 8,
                 "namePlacement": "auto",
-                "orientation": "auto",
+                "orientation": "horizontal",
                 "reduceOptions": {
                     "calcs": [
                         "lastNotNull"
@@ -379,13 +379,13 @@
             "targets": [
                 {
                     "editorMode": "code",
-                    "expr": "100 * (1 - (node_filesystem_avail_bytes{job=\"aws-cloud\", instance=~\"$instance\", fstype!~\"tmpfs|overlay|squashfs|tracefs|nsfs\"} / node_filesystem_size_bytes{job=\"aws-cloud\", instance=~\"$instance\", fstype!~\"tmpfs|overlay|squashfs|tracefs|nsfs\"}))",
+                    "expr": "100 * (1 - (node_filesystem_avail_bytes{job=~\"aws-cloud|cloud-vm\", instance=~\"$instance\", fstype!~\"tmpfs|overlay|squashfs|tracefs|nsfs\"} / node_filesystem_size_bytes{job=~\"aws-cloud|cloud-vm\", instance=~\"$instance\", fstype!~\"tmpfs|overlay|squashfs|tracefs|nsfs\"}))",
                     "legendFormat": "{{mountpoint}}",
                     "range": true,
                     "refId": "A"
                 }
             ],
-            "title": "Disk Usage",
+            "title": "Dung lượng ổ đĩa đã dùng (%)",
             "type": "bargauge"
         },
         {
@@ -407,7 +407,7 @@
                         "barAlignment": 0,
                         "barWidthFactor": 0.6,
                         "drawStyle": "line",
-                        "fillOpacity": 0,
+                        "fillOpacity": 15,
                         "gradientMode": "none",
                         "hideFrom": {
                             "legend": false,
@@ -415,8 +415,8 @@
                             "viz": false
                         },
                         "insertNulls": false,
-                        "lineInterpolation": "linear",
-                        "lineWidth": 1,
+                        "lineInterpolation": "smooth",
+                        "lineWidth": 2,
                         "pointSize": 5,
                         "scaleDistribution": {
                             "type": "linear"
@@ -432,7 +432,7 @@
                         }
                     },
                     "mappings": [],
-                    "noValue": "No data / EC2 not connected",
+                    "noValue": "Chưa có dữ liệu / Chưa kết nối EC2",
                     "thresholds": {
                         "mode": "absolute",
                         "steps": [
@@ -459,8 +459,11 @@
             "id": 6,
             "options": {
                 "legend": {
-                    "calcs": [],
-                    "displayMode": "list",
+                    "calcs": [
+                        "lastNotNull",
+                        "max"
+                    ],
+                    "displayMode": "table",
                     "placement": "bottom",
                     "showLegend": true
                 },
@@ -474,13 +477,13 @@
             "targets": [
                 {
                     "editorMode": "code",
-                    "expr": "sum by (instance) (rate(node_network_transmit_bytes_total{job=\"aws-cloud\", instance=~\"$instance\", device!=\"lo\"}[5m]))",
+                    "expr": "sum by (instance) (rate(node_network_transmit_bytes_total{job=~\"aws-cloud|cloud-vm\", instance=~\"$instance\", device!=\"lo\"}[5m]))",
                     "legendFormat": "{{instance}} - Tx",
                     "range": true,
                     "refId": "A"
                 }
             ],
-            "title": "Network Transmit (Tx)",
+            "title": "Lưu lượng mạng gửi (Tx)",
             "type": "timeseries"
         },
         {
@@ -502,7 +505,7 @@
                         "barAlignment": 0,
                         "barWidthFactor": 0.6,
                         "drawStyle": "line",
-                        "fillOpacity": 0,
+                        "fillOpacity": 15,
                         "gradientMode": "none",
                         "hideFrom": {
                             "legend": false,
@@ -510,8 +513,8 @@
                             "viz": false
                         },
                         "insertNulls": false,
-                        "lineInterpolation": "linear",
-                        "lineWidth": 1,
+                        "lineInterpolation": "smooth",
+                        "lineWidth": 2,
                         "pointSize": 5,
                         "scaleDistribution": {
                             "type": "linear"
@@ -527,7 +530,7 @@
                         }
                     },
                     "mappings": [],
-                    "noValue": "No data / EC2 not connected",
+                    "noValue": "Chưa có dữ liệu / Chưa kết nối EC2",
                     "thresholds": {
                         "mode": "absolute",
                         "steps": [
@@ -554,8 +557,11 @@
             "id": 5,
             "options": {
                 "legend": {
-                    "calcs": [],
-                    "displayMode": "list",
+                    "calcs": [
+                        "lastNotNull",
+                        "max"
+                    ],
+                    "displayMode": "table",
                     "placement": "bottom",
                     "showLegend": true
                 },
@@ -569,17 +575,18 @@
             "targets": [
                 {
                     "editorMode": "code",
-                    "expr": "sum by (instance) (rate(node_network_receive_bytes_total{job=\"aws-cloud\", instance=~\"$instance\", device!=\"lo\"}[5m]))",
+                    "expr": "sum by (instance) (rate(node_network_receive_bytes_total{job=~\"aws-cloud|cloud-vm\", instance=~\"$instance\", device!=\"lo\"}[5m]))",
                     "legendFormat": "{{instance}} - Rx",
                     "range": true,
                     "refId": "A"
                 }
             ],
-            "title": "Network Receive (Rx)",
+            "title": "Lưu lượng mạng nhận (Rx)",
             "type": "timeseries"
         }
     ],
     "preload": false,
+    "refresh": "10s",
     "schemaVersion": 41,
     "tags": [],
     "templating": {
@@ -590,14 +597,15 @@
                     "text": "All",
                     "value": "$__all"
                 },
-                "definition": "label_values(up{job=\"aws-cloud\"},instance)",
+                "definition": "label_values(up{job=~\"aws-cloud|cloud-vm\"},instance)",
                 "includeAll": true,
+                "label": "Máy chủ (Instance)",
                 "multi": true,
                 "name": "instance",
                 "options": [],
                 "query": {
                     "qryType": 1,
-                    "query": "label_values(up{job=\"aws-cloud\"},instance)",
+                    "query": "label_values(up{job=~\"aws-cloud|cloud-vm\"},instance)",
                     "refId": "PrometheusVariableQueryEditor-VariableQuery"
                 },
                 "refresh": 1,
