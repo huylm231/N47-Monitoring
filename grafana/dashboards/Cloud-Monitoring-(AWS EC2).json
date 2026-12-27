@@ -97,7 +97,7 @@
                         "uid": "prometheus"
                     },
                     "editorMode": "code",
-                    "expr": "up{job=~\"aws-cloud|cloud-vm\", instance=~\"$instance\"}",
+                    "expr": "up{job=\"node-exporter\", env=\"cloud\", instance=~\"$instance\"}",
                     "legendFormat": "__auto",
                     "range": true,
                     "refId": "A"
@@ -122,12 +122,12 @@
                         "mode": "absolute",
                         "steps": [
                             {
-                                "color": "green",
+                                "color": "yellow",
                                 "value": 0
                             },
                             {
-                                "color": "red",
-                                "value": 80
+                                "color": "green",
+                                "value": 300
                             }
                         ]
                     },
@@ -163,7 +163,7 @@
             "targets": [
                 {
                     "editorMode": "code",
-                    "expr": "time() - node_boot_time_seconds{job=~\"aws-cloud|cloud-vm\", instance=~\"$instance\"}",
+                    "expr": "time() - node_boot_time_seconds{job=\"node-exporter\", env=\"cloud\", instance=~\"$instance\"}",
                     "legendFormat": "__auto",
                     "range": true,
                     "refId": "A"
@@ -232,7 +232,7 @@
             "targets": [
                 {
                     "editorMode": "code",
-                    "expr": "100 * (1 - avg by (instance) (rate(node_cpu_seconds_total{job=~\"aws-cloud|cloud-vm\", instance=~\"$instance\", mode=\"idle\"}[5m])))",
+                    "expr": "100 * (1 - avg by (instance) (rate(node_cpu_seconds_total{job=\"node-exporter\", env=\"cloud\", instance=~\"$instance\", mode=\"idle\"}[5m])))",
                     "legendFormat": "__auto",
                     "range": true,
                     "refId": "A"
@@ -301,7 +301,7 @@
             "targets": [
                 {
                     "editorMode": "code",
-                    "expr": "100 * (1 - (node_memory_MemAvailable_bytes{job=~\"aws-cloud|cloud-vm\", instance=~\"$instance\"} / node_memory_MemTotal_bytes{job=~\"aws-cloud|cloud-vm\", instance=~\"$instance\"}))",
+                    "expr": "100 * (1 - (node_memory_MemAvailable_bytes{job=\"node-exporter\", env=\"cloud\", instance=~\"$instance\"} / node_memory_MemTotal_bytes{job=\"node-exporter\", env=\"cloud\", instance=~\"$instance\"}))",
                     "legendFormat": "__auto",
                     "range": true,
                     "refId": "A"
@@ -379,7 +379,7 @@
             "targets": [
                 {
                     "editorMode": "code",
-                    "expr": "100 * (1 - (node_filesystem_avail_bytes{job=~\"aws-cloud|cloud-vm\", instance=~\"$instance\", fstype!~\"tmpfs|overlay|squashfs|tracefs|nsfs\"} / node_filesystem_size_bytes{job=~\"aws-cloud|cloud-vm\", instance=~\"$instance\", fstype!~\"tmpfs|overlay|squashfs|tracefs|nsfs\"}))",
+                    "expr": "100 * (1 - (node_filesystem_avail_bytes{job=\"node-exporter\", env=\"cloud\", instance=~\"$instance\", fstype!~\"tmpfs|overlay|squashfs|tracefs|nsfs\"} / node_filesystem_size_bytes{job=\"node-exporter\", env=\"cloud\", instance=~\"$instance\", fstype!~\"tmpfs|overlay|squashfs|tracefs|nsfs\"}))",
                     "legendFormat": "{{mountpoint}}",
                     "range": true,
                     "refId": "A"
@@ -477,7 +477,7 @@
             "targets": [
                 {
                     "editorMode": "code",
-                    "expr": "sum by (instance) (rate(node_network_transmit_bytes_total{job=~\"aws-cloud|cloud-vm\", instance=~\"$instance\", device!=\"lo\"}[5m]))",
+                    "expr": "sum by (instance) (rate(node_network_transmit_bytes_total{job=\"node-exporter\", env=\"cloud\", instance=~\"$instance\", device!=\"lo\"}[5m]))",
                     "legendFormat": "{{instance}} - Tx",
                     "range": true,
                     "refId": "A"
@@ -575,7 +575,7 @@
             "targets": [
                 {
                     "editorMode": "code",
-                    "expr": "sum by (instance) (rate(node_network_receive_bytes_total{job=~\"aws-cloud|cloud-vm\", instance=~\"$instance\", device!=\"lo\"}[5m]))",
+                    "expr": "sum by (instance) (rate(node_network_receive_bytes_total{job=\"node-exporter\", env=\"cloud\", instance=~\"$instance\", device!=\"lo\"}[5m]))",
                     "legendFormat": "{{instance}} - Rx",
                     "range": true,
                     "refId": "A"
@@ -597,7 +597,7 @@
                     "text": "All",
                     "value": "$__all"
                 },
-                "definition": "label_values(up{job=~\"aws-cloud|cloud-vm\"},instance)",
+                "definition": "label_values(node_uname_info{job=\"node-exporter\", env=\"cloud\"},instance)",
                 "includeAll": true,
                 "label": "Máy chủ (Instance)",
                 "multi": true,
@@ -605,7 +605,7 @@
                 "options": [],
                 "query": {
                     "qryType": 1,
-                    "query": "label_values(up{job=~\"aws-cloud|cloud-vm\"},instance)",
+                    "query": "label_values(node_uname_info{job=\"node-exporter\", env=\"cloud\"},instance)",
                     "refId": "PrometheusVariableQueryEditor-VariableQuery"
                 },
                 "refresh": 1,

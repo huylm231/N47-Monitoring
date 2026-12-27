@@ -71,7 +71,7 @@
           "values": false
         },
         "showPercentChange": false,
-        "textMode": "auto",
+        "textMode": "value_and_name",
         "wideLayout": true
       },
       "pluginVersion": "12.1.0",
@@ -85,7 +85,7 @@
           "exemplar": false,
           "expr": "node_time_seconds{job=~\"$job\", instance=~\"$instance\"} - node_boot_time_seconds{job=~\"$job\", instance=~\"$instance\"}",
           "instant": true,
-          "legendFormat": "__auto",
+          "legendFormat": "{{instance}}",
           "range": false,
           "refId": "A"
         }
@@ -155,7 +155,7 @@
           "editorMode": "code",
           "expr": "100 * (1 - avg by (instance) (rate(node_cpu_seconds_total{job=~\"$job\", instance=~\"$instance\", mode=\"idle\"}[5m])))",
           "interval": "15s",
-          "legendFormat": "__auto",
+          "legendFormat": "{{instance}}",
           "range": true,
           "refId": "A"
         }
@@ -224,7 +224,7 @@
         {
           "editorMode": "code",
           "expr": "100 * (1 - (node_memory_MemAvailable_bytes{job=~\"$job\", instance=~\"$instance\"} / node_memory_MemTotal_bytes{job=~\"$job\", instance=~\"$instance\"}))",
-          "legendFormat": "__auto",
+          "legendFormat": "{{instance}}",
           "range": true,
           "refId": "A"
         }
@@ -301,8 +301,8 @@
       "targets": [
         {
           "editorMode": "code",
-          "expr": "max by (instance, device) (100 * (1 - (node_filesystem_avail_bytes{job=~\"$job\", instance=~\"$instance\", device!=\"rawBridge\", fstype!~\"tmpfs|overlay|squashfs|tracefs|nsfs\"} / node_filesystem_size_bytes{job=~\"$job\", instance=~\"$instance\", device!=\"rawBridge\", fstype!~\"tmpfs|overlay|squashfs|tracefs|nsfs\"}))) > 0",
-          "legendFormat": "{{device}}",
+          "expr": "max by (instance, mountpoint) (100 * (1 - (node_filesystem_avail_bytes{job=~\"$job\", instance=~\"$instance\", fstype!~\"tmpfs|fuse.*|squashfs|overlay|9p|drvfs|autofs|nsfs|tracefs|rootfs\", mountpoint!~\"/boot.*|/run.*|/sys.*|/proc.*|/dev.*|/parent-distro.*|/etc/.*|/usr/.*|/mnt/host.*\"} / node_filesystem_size_bytes{job=~\"$job\", instance=~\"$instance\", fstype!~\"tmpfs|fuse.*|squashfs|overlay|9p|drvfs|autofs|nsfs|tracefs|rootfs\", mountpoint!~\"/boot.*|/run.*|/sys.*|/proc.*|/dev.*|/parent-distro.*|/etc/.*|/usr/.*|/mnt/host.*\"}))) > 0",
+          "legendFormat": "{{instance}} - {{mountpoint}}",
           "range": true,
           "refId": "A"
         }

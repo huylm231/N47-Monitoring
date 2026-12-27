@@ -31,9 +31,9 @@ groups:
       - alert: HostOutOfDiskSpace
         expr: |
           min by (env, hostname, instance, device) (
-            node_filesystem_avail_bytes{fstype!~"tmpfs|overlay|squashfs|tracefs|nsfs"}
-            / node_filesystem_size_bytes{fstype!~"tmpfs|overlay|squashfs|tracefs|nsfs"} * 100
-                  ) < 15
+            node_filesystem_avail_bytes{fstype!~"tmpfs|fuse.*|squashfs|overlay|9p|drvfs|autofs|nsfs|tracefs|rootfs", mountpoint!~"/boot.*|/run.*|/sys.*|/proc.*|/dev.*|/parent-distro.*|/etc/.*|/usr/.*|/mnt/host.*"}
+            / node_filesystem_size_bytes{fstype!~"tmpfs|fuse.*|squashfs|overlay|9p|drvfs|autofs|nsfs|tracefs|rootfs", mountpoint!~"/boot.*|/run.*|/sys.*|/proc.*|/dev.*|/parent-distro.*|/etc/.*|/usr/.*|/mnt/host.*"} * 100
+          ) < 15
         for: 1m
         labels:
           severity: warning
@@ -71,8 +71,8 @@ groups:
       - alert: HostDiskLowCritical
         expr: |
           min by (env, hostname, instance, device) (
-            node_filesystem_avail_bytes{fstype!~"tmpfs|overlay|squashfs|tracefs|nsfs"}
-            / node_filesystem_size_bytes{fstype!~"tmpfs|overlay|squashfs|tracefs|nsfs"} * 100
+            node_filesystem_avail_bytes{fstype!~"tmpfs|fuse.*|squashfs|overlay|9p|drvfs|autofs|nsfs|tracefs|rootfs", mountpoint!~"/boot.*|/run.*|/sys.*|/proc.*|/dev.*|/parent-distro.*|/etc/.*|/usr/.*|/mnt/host.*"}
+            / node_filesystem_size_bytes{fstype!~"tmpfs|fuse.*|squashfs|overlay|9p|drvfs|autofs|nsfs|tracefs|rootfs", mountpoint!~"/boot.*|/run.*|/sys.*|/proc.*|/dev.*|/parent-distro.*|/etc/.*|/usr/.*|/mnt/host.*"} * 100
           ) < 10
         for: 2m
         labels:
