@@ -9,9 +9,9 @@
 
 | # | Tên Rule | Nhóm | Lệnh kích hoạt nhanh | Lệnh phục hồi / Dọn dẹp |
 | :--- | :--- | :--- | :--- | :--- |
-| 1 | `HostHighCpuUsage`<br>`HostCPUHighCritical` | CPU | `stress-ng --cpu "$(nproc)" --cpu-load 100 --timeout 120s --metrics-brief` | Chờ hết `120s` hoặc `pkill -f stress-ng` |
-| 2 | `HostMemoryHighWarning` | RAM (80%) | `stress-ng --vm 2 --vm-bytes <PER_WORKER_MB>M --vm-keep --timeout 120s --metrics-brief` | Chờ hết `120s` hoặc `pkill -f stress-ng` |
-| 3 | `HostMemoryHighCritical` | RAM (85%) | `stress-ng --vm 2 --vm-bytes <PER_WORKER_MB>M --vm-keep --timeout 120s --metrics-brief` | Chờ hết `120s` hoặc `pkill -f stress-ng` |
+| 1 | `HostHighCpuUsage`<br>`HostCPUHighCritical` | CPU | `stress-ng --cpu "$(nproc)" --cpu-load 100 --timeout 300s --metrics-brief` | Chờ hết `300s` hoặc `pkill -f stress-ng` |
+| 2 | `HostMemoryHighWarning` | RAM (80%) | `stress-ng --vm 2 --vm-bytes <PER_WORKER_MB>M --vm-keep --timeout 300s --metrics-brief` | Chờ hết `300s` hoặc `pkill -f stress-ng` |
+| 3 | `HostMemoryHighCritical` | RAM (85%) | `stress-ng --vm 2 --vm-bytes <PER_WORKER_MB>M --vm-keep --timeout 300s --metrics-brief` | Chờ hết `300s` hoặc `pkill -f stress-ng` |
 | 4 | `ContainerMemoryHigh` | RAM Container | `docker run --rm --name test-mem-high --memory 128m --memory-swap 128m alpine sh -c "dd if=/dev/zero bs=1M count=100 2>/dev/null \| sleep 90"` | Tự hủy sau `90s` hoặc `docker rm -f test-mem-high` |
 | 5 | `HostOutOfDiskSpace`<br>`HostDiskLowCritical` | Disk (`/dev/sda3`) | `fallocate -l <SIZE>G /tmp/test_disk_fill.img` | `rm -f /tmp/test_disk_fill.img` |
 | 6 | `NodeExporterDown`<br>`EndpointDown` | Target / Service | `docker stop <node_exporter_container>` | `docker start <node_exporter_container>` |
