@@ -89,8 +89,8 @@
       "targets": [
         {
           "editorMode": "code",
-          "expr": "sum by (name) (container_memory_working_set_bytes{name=~\"$container\", name!=\"\"}) > 0",
-          "legendFormat": "{{name}}",
+          "expr": "sum by (id) (container_memory_working_set_bytes{id=~\"$container\", id!=\"/\"}) > 0",
+          "legendFormat": "{{id}}",
           "range": true,
           "refId": "A"
         }
@@ -185,9 +185,9 @@
       "targets": [
         {
           "editorMode": "code",
-          "expr": "sum by (name) (rate(container_cpu_usage_seconds_total{name=~\"$container\", name!=\"\"}[1m])) * 100",
+          "expr": "sum by (id) (rate(container_cpu_usage_seconds_total{id=~\"$container\", id!=\"/\"}[1m])) * 100",
           "interval": "15s",
-          "legendFormat": "{{name}}",
+          "legendFormat": "{{id}}",
           "range": true,
           "refId": "A"
         }
@@ -284,8 +284,8 @@
       "targets": [
         {
           "editorMode": "code",
-          "expr": "sum by (name, interface) (rate(container_network_receive_bytes_total{name=~\"$container\", name!=\"\", interface!~\"br-.*|veth.*|lo\"}[5m]))",
-          "legendFormat": "{{name}} - {{interface}} (Nhận)",
+          "expr": "sum by (id, interface) (rate(container_network_receive_bytes_total{id=~\"$container\", interface!~\"br-.*|veth.*|lo\"}[5m]))",
+          "legendFormat": "{{id}} - {{interface}} (Nhận)",
           "range": true,
           "refId": "A"
         },
@@ -295,10 +295,10 @@
             "uid": "prometheus"
           },
           "editorMode": "code",
-          "expr": "sum by (name, interface) (rate(container_network_transmit_bytes_total{name=~\"$container\", name!=\"\", interface!~\"br-.*|veth.*|lo\"}[5m]))",
+          "expr": "sum by (id, interface) (rate(container_network_transmit_bytes_total{id=~\"$container\", interface!~\"br-.*|veth.*|lo\"}[5m]))",
           "hide": false,
           "instant": false,
-          "legendFormat": "{{name}} - {{interface}} (Gửi)",
+          "legendFormat": "{{id}} - {{interface}} (Gửi)",
           "range": true,
           "refId": "B"
         }
@@ -321,7 +321,7 @@
             "$__all"
           ]
         },
-        "definition": "label_values(container_memory_working_set_bytes{name!=\"\"},name)",
+        "definition": "label_values(container_memory_working_set_bytes,id)",
         "includeAll": true,
         "label": "Container",
         "multi": true,
@@ -329,7 +329,7 @@
         "options": [],
         "query": {
           "qryType": 1,
-          "query": "label_values(container_memory_working_set_bytes{name!=\"\"},name)",
+          "query": "label_values(container_memory_working_set_bytes,id)",
           "refId": "PrometheusVariableQueryEditor-VariableQuery"
         },
         "refresh": 1,
