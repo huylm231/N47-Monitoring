@@ -24,9 +24,9 @@
 - **Mục tiêu:** Kiểm chứng rule cảnh báo CPU khi ép tải tối đa trên các nhân CPU của máy Ubuntu và xác nhận `HostCPUHighCritical` ức chế `HostHighCpuUsage` cùng ngữ cảnh.
 
 ### 1. Lệnh thực thi tạo tải
-Chạy `stress-ng` ép 100% tải trên toàn bộ nhân CPU trong **120 giây**:
+Chạy `stress-ng` ép 100% tải trên toàn bộ nhân CPU trong **300 giây**:
 ```bash
-stress-ng --cpu "$(nproc)" --cpu-load 100 --timeout 120s --metrics-brief
+stress-ng --cpu "$(nproc)" --cpu-load 100 --timeout 300s --metrics-brief
 ```
 
 ### 2. Hiện tượng quan sát trên hệ thống
@@ -34,7 +34,7 @@ stress-ng --cpu "$(nproc)" --cpu-load 100 --timeout 120s --metrics-brief
 - Sau khi qua thời gian `for:` của rule, `HostHighCpuUsage` (và `HostCPUHighCritical` nếu vượt ngưỡng critical) chuyển từ `pending` sang `firing` trên Prometheus và xuất hiện trên Alertmanager.
 
 ### 3. Lệnh dừng / Phục hồi
-- Tiến trình **tự dừng sau 120 giây**.
+- Tiến trình **tự dừng sau 300 giây**.
 - Nếu cần dừng ngay lập tức:
   ```bash
   pkill -f stress-ng
