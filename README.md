@@ -222,6 +222,7 @@ Hệ thống sử dụng Grafana để hiển thị dữ liệu giám sát theo 
 | Docker Container Overview | CPU, RAM và Network Container |
 | Service Health Status | Trạng thái Endpoint và dịch vụ |
 | Cloud Monitoring | Tài nguyên AWS EC2 sau khi tích hợp |
+| Fleet Overview | Tổng quan nhiều máy (Local + Cloud VM)|
 
 ## 👥 7. Thành viên thực hiện
 

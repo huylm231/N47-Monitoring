@@ -146,7 +146,7 @@ Kiểm tra:
 - http://localhost:9090/targets: target cloud UP ở cả `node-exporter` và `blackbox-tcp`.
 - Grafana → **Fleet Overview**: chọn Môi trường = `cloud`.
 
-Dashboard "Cloud Monitoring (AWS EC2)" cũ còn lọc `job="aws-cloud"` nên hiện chưa có dữ liệu, hãy dùng Fleet Overview.
+Dashboard "Cloud Monitoring (AWS EC2)" đã lọc job="node-exporter", env="cloud" nên dùng được cùng Fleet Overview.
 
 ## B4. Dọn dẹp
 ```powershell

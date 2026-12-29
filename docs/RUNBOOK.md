@@ -46,13 +46,13 @@ Tài liệu này mô tả quy trình chẩn đoán, xử lý và khắc phục s
 
 ## 3. Nhóm Cảnh Báo Đĩa (`HostOutOfDiskSpace` / `HostDiskLowCritical`)
 - **Mức độ:** 
-  - *Warning:* Dung lượng trống thiết bị `device="/dev/sda3"` dưới 15% (`HostOutOfDiskSpace`).
-  - *Critical:* Dung lượng trống `device="/dev/sda3"` dưới 10% liên tục 2 phút (`HostDiskLowCritical`, ức chế `HostOutOfDiskSpace`). Cần dừng tác vụ ghi thử nghiệm ngay lập tức.
+  - *Warning:* Dung lượng trống của phân vùng dữ liệu (đã loại filesystem ảo, `/boot`, `/run`…) dưới 15% (`HostOutOfDiskSpace`).
+  - *Critical:* Dung lượng trống của phân vùng dữ liệu dưới 10% liên tục 2 phút (`HostDiskLowCritical`, ức chế `HostOutOfDiskSpace`). Cần dừng tác vụ ghi thử nghiệm ngay lập tức.Cần dừng tác vụ ghi thử nghiệm ngay lập tức.
 - **Nguyên nhân phổ biến:** File log hệ thống phình to, dữ liệu database tích tụ, file test tạm chưa xóa, hoặc rác Docker (image/volume cũ chưa dọn).
 - **Quy trình xử lý:**
   1. Kiểm tra dung lượng phân vùng đĩa:
      ```bash
-     df -hT /dev/sda3
+     df -hT
      ```
   2. Tìm các thư mục chiếm dung lượng lớn:
      ```bash
