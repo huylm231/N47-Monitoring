@@ -1,93 +1,77 @@
-# 🚀 N47-Monitoring
+# N47-Monitoring
 
-### Infrastructure Monitoring & Observability Platform
+**Hệ thống giám sát hạ tầng tập trung: Server, Docker Container, Endpoint và Cloud VM**
 
-<p align="center">
-  <strong>ĐỒ ÁN N4.7 – HKDN UTH – VNPT NET</strong><br>
-  <strong>GROUP 17</strong>
-</p>
-
-<p align="center">
-  <img src="https://img.shields.io/badge/Project-N47--Monitoring-2563EB?style=for-the-badge" alt="Project N47-Monitoring">
-  <img src="https://img.shields.io/badge/Category-Infrastructure-0891B2?style=for-the-badge" alt="Infrastructure">
-  <img src="https://img.shields.io/badge/Platform-Docker-2496ED?style=for-the-badge&logo=docker&logoColor=white" alt="Docker">
-  <img src="https://img.shields.io/badge/Monitoring-Prometheus-E6522C?style=for-the-badge&logo=prometheus&logoColor=white" alt="Prometheus">
-  <img src="https://img.shields.io/badge/Visualization-Grafana-F46800?style=for-the-badge&logo=grafana&logoColor=white" alt="Grafana">
-</p>
-
-<p align="center">
-  <strong>Giám sát tập trung Server · Docker Container · Endpoint · Cloud</strong>
-</p>
+Đồ án N4.7 – Học kỳ doanh nghiệp UTH – VNPT NET – Nhóm 17
 
 ---
 
-## 📌 1. Giới thiệu dự án
+## 1. Giới thiệu dự án
 
-**N47-Monitoring** là dự án xây dựng hệ thống giám sát hạ tầng CNTT tập trung, thuộc đề tài:
+**N47-Monitoring** là hệ thống giám sát hạ tầng CNTT tập trung, thuộc đề tài **N4.7 – Xây dựng hệ thống giám sát máy chủ, Cloud và trung tâm dữ liệu**.
 
-**N4.7 – Xây dựng hệ thống giám sát máy chủ, Cloud và trung tâm dữ liệu.**
+Dự án được triển khai dưới dạng **Prototype / Proof of Concept (PoC)** trong môi trường thử nghiệm có kiểm soát. Hệ thống thu thập số liệu tài nguyên, theo dõi trạng thái dịch vụ, hiển thị bằng Dashboard và gửi cảnh báo qua email khi phát hiện bất thường.
 
-Dự án được triển khai dưới dạng **Prototype / Proof of Concept (PoC)** trong môi trường thử nghiệm có kiểm soát.
-
-Hệ thống hướng đến việc thu thập dữ liệu tài nguyên, theo dõi trạng thái dịch vụ, trực quan hóa thông tin và phát hiện sự cố thông qua hệ thống cảnh báo.
-
-### 🎯 Mục tiêu
+### Mục tiêu
 
 - Giám sát tài nguyên máy chủ: CPU, RAM, Disk, Network và Uptime.
-- Theo dõi mức sử dụng tài nguyên Docker Container.
-- Kiểm tra trạng thái hoạt động của Endpoint HTTP/HTTPS.
-- Tích hợp giám sát máy chủ Cloud thông qua AWS EC2.
+- Theo dõi mức sử dụng tài nguyên của Docker Container.
+- Kiểm tra trạng thái Endpoint HTTP và khả năng kết nối TCP của Cloud VM.
+- Giám sát một hoặc nhiều Cloud VM (AWS EC2, GCP Compute Engine) bằng Node Exporter.
 - Xây dựng Dashboard giám sát tập trung.
-- Thiết lập Alert Rules và đánh giá khả năng phát hiện sự cố.
-- Đo lường hiệu quả hệ thống thông qua các chỉ số KPI.
+- Thiết lập Alert Rules, gửi cảnh báo qua email và đánh giá khả năng phát hiện sự cố.
+- Đo hiệu quả hệ thống bằng các chỉ số KPI.
 
-## 🧩 2. Tổng quan hệ thống
+## 2. Tổng quan hệ thống
 
 | Thành phần | Chức năng | Công nghệ |
 |---|---|---|
 | Server Monitoring | Giám sát tài nguyên máy chủ | Node Exporter |
 | Container Monitoring | Giám sát Docker Container | cAdvisor |
-| Endpoint Monitoring | Kiểm tra HTTP/HTTPS | Blackbox Exporter |
+| Endpoint Monitoring | Kiểm tra HTTP và kết nối TCP | Blackbox Exporter |
 | Metrics Collection | Thu thập và lưu trữ dữ liệu | Prometheus |
 | Visualization | Dashboard và biểu đồ | Grafana |
-| Alerting | Phát hiện và định tuyến cảnh báo | Prometheus Rules, Alertmanager |
-| Cloud Monitoring | Giám sát Cloud VM | AWS EC2, Node Exporter |
+| Alerting | Đánh giá rule, gom nhóm và gửi email | Prometheus Rules, Alertmanager (Gmail SMTP) |
+| Cloud Monitoring | Giám sát Cloud VM, khai báo qua file | Node Exporter, `file_sd` |
 
-## 🏗️ 3. Kiến trúc hệ thống
+## 3. Kiến trúc hệ thống
 
-### 3.1. Overall Architecture
+### 3.1. Kiến trúc tổng thể
 
 ```mermaid
 flowchart TB
     subgraph TARGET["MONITORING TARGETS"]
-        HOST["Local Server"]
+        HOST["Local Server<br/>(Linux VM của Docker Desktop)"]
         DOCKER["Docker Containers"]
-        ENDPOINT["HTTP / HTTPS Endpoints"]
-        CLOUD["AWS EC2 - Linux VM"]
+        ENDPOINT["HTTP Endpoints<br/>(Prometheus, Grafana)"]
+        CLOUD["Cloud VMs<br/>(AWS EC2, GCP)"]
 
         NODE["Node Exporter"]
         CAD["cAdvisor"]
-        BLACKBOX["Blackbox Exporter"]
-        CLOUDNODE["Node Exporter"]
+        BLACKBOX["Blackbox Exporter<br/>(http_2xx<br/>tcp_connect)"]
+        CLOUDNODE["Node Exporter<br/>(cổng 9100)"]
 
         HOST --> NODE
         DOCKER --> CAD
         ENDPOINT --> BLACKBOX
         CLOUD --> CLOUDNODE
+        CLOUD -. "TCP 22" .-> BLACKBOX
     end
 
     subgraph CORE["MONITORING CORE"]
         PROM["Prometheus"]
         TSDB[("Metrics Storage")]
-        RULES["Alert Rules"]
+        RULES["Alert Rules<br/>(14 rule)"]
 
         PROM --> TSDB
         PROM --> RULES
     end
 
     subgraph OUTPUT["VISUALIZATION AND ALERTING"]
-        GRAFANA["Grafana Dashboard"]
+        GRAFANA["Grafana<br/>(5 Dashboard)"]
         AM["Alertmanager"]
+        MAIL["Email (Gmail SMTP)"]
+        AM --> MAIL
     end
 
     NODE --> PROM
@@ -105,7 +89,7 @@ flowchart TB
     style GRAFANA fill:#FFEDD5,stroke:#EA580C,color:#9A3412
 ```
 
-### 3.2. Data Flow
+### 3.2. Luồng dữ liệu
 
 ```mermaid
 flowchart LR
@@ -115,6 +99,7 @@ flowchart LR
     D --> E["Grafana"]
     C --> F["Alert Rules"]
     F --> G["Alertmanager"]
+    G --> H["Email"]
 
     style A fill:#DBEAFE,stroke:#2563EB,color:#1E40AF
     style B fill:#E0F2FE,stroke:#0284C7,color:#075985
@@ -123,324 +108,352 @@ flowchart LR
     style E fill:#FFEDD5,stroke:#EA580C,color:#9A3412
     style F fill:#F3E8FF,stroke:#9333EA,color:#6B21A8
     style G fill:#DCFCE7,stroke:#16A34A,color:#166534
+    style H fill:#DCFCE7,stroke:#16A34A,color:#166534
 ```
 
 ### 3.3. Nguyên lý hoạt động
 
 1. Exporter thu thập dữ liệu từ các đối tượng cần giám sát.
-2. Prometheus định kỳ Scrape Metrics từ các Exporter.
-3. Metrics được lưu trữ dưới dạng Time Series.
-4. Grafana truy vấn Prometheus để hiển thị Dashboard.
-5. Prometheus đánh giá các điều kiện cảnh báo.
-6. Alertmanager tiếp nhận và định tuyến cảnh báo khi được cấu hình tích hợp.
+2. Prometheus chủ động scrape Metrics từ các Exporter mỗi 15 giây.
+3. Metrics được lưu dưới dạng Time Series (giữ 7 ngày theo mặc định).
+4. Grafana truy vấn Prometheus bằng PromQL để hiển thị Dashboard.
+5. Prometheus đánh giá các Alert Rules theo chu kỳ 15 giây.
+6. Khi rule thỏa điều kiện, Prometheus chuyển cảnh báo đến Alertmanager. Alertmanager gom nhóm, ức chế cảnh báo trùng và gửi email.
 
-## 🛠️ 4. Công nghệ sử dụng
+## 4. Công nghệ sử dụng
 
-<p align="center">
-  <img src="https://skillicons.dev/icons?i=docker,prometheus,grafana,aws,git,github,linux" alt="Technology stack">
-</p>
-
-| Công nghệ | Phiên bản / Thành phần | Vai trò |
+| Công nghệ | Phiên bản | Vai trò |
 |---|---|---|
-| Docker Desktop | Theo môi trường | Container Runtime |
-| Docker Compose | Compose Plugin | Triển khai hệ thống |
-| Prometheus | v3.5.0 | Metrics Collection |
-| Node Exporter | v1.9.1 | Server Monitoring |
-| cAdvisor | v0.49.1 | Container Monitoring |
-| Grafana | v12.1.0 | Visualization |
-| Blackbox Exporter | Theo cấu hình Image | Endpoint Monitoring |
-| Alertmanager | Theo cấu hình triển khai | Alert Management |
-| AWS EC2 | Đang triển khai tích hợp | Cloud Infrastructure |
-| Git / GitHub | - | Version Control |
+| Docker Desktop, Docker Compose | Theo môi trường | Container Runtime và triển khai |
+| Prometheus | v3.5.0 | Thu thập, lưu trữ Metrics, đánh giá rule |
+| Node Exporter | v1.9.1 | Metrics máy chủ Linux (local và Cloud VM) |
+| cAdvisor | v0.49.1 | Metrics Docker Container |
+| Blackbox Exporter | v0.27.0 | Probe HTTP và TCP |
+| Grafana | v12.1.0 | Dashboard |
+| Alertmanager | v0.28.1 | Gom nhóm, ức chế và gửi cảnh báo qua email |
+| AWS EC2, GCP Compute Engine | - | Cloud VM cần giám sát |
+| Git / GitHub | - | Quản lý mã nguồn |
 
-## 📊 5. Các chức năng chính
+## 5. Các chức năng chính
 
 ### 5.1. Server Monitoring
 
-Sử dụng Node Exporter để thu thập thông tin tài nguyên máy chủ:
-
-- CPU Usage và CPU Load.
-- Memory Usage và Memory Available.
-- Disk Usage và Disk Available.
-- Network Receive / Transmit.
-- System Uptime.
-- Target Availability.
+Node Exporter cung cấp CPU, RAM, Disk, Network, Uptime và trạng thái Target cho Prometheus. Node Exporter của máy local chạy trong Docker Desktop nên số liệu "local" là của máy ảo Linux (WSL2), không phải trực tiếp của Windows.
 
 ### 5.2. Docker Container Monitoring
 
-Sử dụng cAdvisor để thu thập dữ liệu tài nguyên Docker Container:
-
-- Container CPU Usage.
-- Container Memory Usage.
-- Container Memory Working Set.
-- Container Network.
-- Container Availability.
+cAdvisor cung cấp CPU, Memory (kể cả Memory Working Set), Network và Disk I/O của từng Container.
 
 ### 5.3. Endpoint Monitoring
 
-Sử dụng Blackbox Exporter để kiểm tra khả năng phản hồi của các Endpoint HTTP/HTTPS.
+Blackbox Exporter có hai module:
+
+| Module | Đối tượng | Mục đích |
+|---|---|---|
+| `http_2xx` | `prometheus:9090/-/healthy`, `grafana:3000/api/health` | Kiểm tra dịch vụ HTTP phản hồi |
+| `tcp_connect` | Cổng 22 của từng Cloud VM | Phân biệt "VM hoặc mạng chết" với "chỉ Node Exporter chết" |
 
 | Metric | Ý nghĩa |
 |---|---|
-| `probe_success` | Trạng thái kiểm tra Endpoint: 1 thành công, 0 thất bại |
+| `probe_success` | 1 là thành công, 0 là thất bại |
 | `probe_duration_seconds` | Thời gian thực hiện Probe |
 | `probe_http_status_code` | HTTP Status Code nhận được |
 
 ### 5.4. Cloud Monitoring
 
-AWS EC2 đang được triển khai tích hợp với hệ thống Monitoring.
+Cloud VM chỉ cần cài Node Exporter, Prometheus chạy ở local sẽ chủ động scrape ra VM. Danh sách VM được khai báo trong `prometheus/targets/cloud.yml` (sao chép từ `cloud.yml.example`). Prometheus tự nạp lại sau tối đa 1 phút, **không cần restart**.
 
-Các mục tiêu:
+Mỗi VM mang các nhãn `env`, `hostname`, `provider`, `region`, `role`. Các nhãn này xuất hiện trên Dashboard, cảnh báo và email. Nhãn `hostname` phải **duy nhất** cho mỗi VM.
 
-- Giám sát Cloud Linux VM.
-- Thu thập CPU, RAM, Disk và Network.
-- Kết nối Node Exporter với Prometheus.
-- Hiển thị dữ liệu Cloud trên Grafana.
-- Phát hiện Cloud Target mất kết nối.
+Hướng dẫn dựng VM, cài Node Exporter và mở firewall: xem [`cloud/README.md`](cloud/README.md).
 
-Cloud Monitoring chỉ được xác nhận hoàn thành sau khi EC2 kết nối thành công và Prometheus thu thập được Metrics thực tế.
+Cloud Monitoring chỉ được xác nhận hoạt động khi Prometheus thu thập được Metrics thực tế (Target ở trạng thái UP).
 
 ### 5.5. Alerting
 
-Các nhóm cảnh báo được xây dựng hoặc đang hoàn thiện:
+Có 14 rule, chia thành hai file: `prometheus/rules/alert_rules.yml` (10 rule) và `prometheus/rules/cloud.rules.yml` (4 rule).
 
-- CPU vượt ngưỡng.
-- Disk khả dụng thấp.
-- Node Exporter mất kết nối.
-- Endpoint không phản hồi.
-- Cloud Target mất kết nối.
-- Tài nguyên Cloud vượt ngưỡng.
+| Rule | Điều kiện | Giữ trong | Mức độ |
+|---|---|---|---|
+| `HostHighCpuUsage` | CPU lớn hơn 80% | 1 phút | warning |
+| `HostCPUHighCritical` | CPU lớn hơn 90% | 5 phút | critical |
+| `HostMemoryHighWarning` | RAM lớn hơn 85% | 2 phút | warning |
+| `HostMemoryHighCritical` | RAM lớn hơn 95% | 5 phút | critical |
+| `HostOutOfDiskSpace` | Dung lượng trống dưới 15% | 1 phút | warning |
+| `HostDiskLowCritical` | Dung lượng trống dưới 10% | 2 phút | critical |
+| `NodeExporterDown` | Không scrape được Node Exporter | 1 phút | critical |
+| `MonitoringTargetDown` | Không scrape được thành phần giám sát khác | 1 phút | critical |
+| `EndpointDown` | `probe_success = 0` (HTTP) | 1 phút | critical |
+| `ContainerMemoryHigh` | Working set lớn hơn 90% giới hạn bộ nhớ | 2 phút | warning |
+| `CloudVmUnreachable` | Không kết nối được TCP 22 của VM | 1 phút | critical |
+| `CloudFleetMajorityDown` | Từ 2 VM Cloud trở lên mất Node Exporter | 1 phút | critical |
+| `CloudCpuStealHigh` | CPU steal lớn hơn 10% | 10 phút | warning |
+| `HostRebooted` | Máy khởi động lại trong 10 phút gần nhất | ngay | info |
 
+Quy tắc đo Disk: loại các filesystem ảo (`tmpfs`, `overlay`, `9p`...) và các điểm gắn của hệ thống (`/boot`, `/run`, `/sys`...), lấy phân vùng có dung lượng trống thấp nhất trên mỗi máy.
 
-## 📈 6. Dashboard & Visualization
+**Alertmanager:**
 
-Hệ thống sử dụng Grafana để hiển thị dữ liệu giám sát theo từng nhóm.
+- Gom nhóm theo `alertname`, `job`, `instance`. Chờ 30 giây trước lần gửi đầu, 5 phút giữa các lần cập nhật nhóm, nhắc lại sau 4 giờ.
+- Gửi cả thông báo đã khắc phục (`send_resolved`).
+- Ức chế cảnh báo trùng: `CloudVmUnreachable` ức chế `NodeExporterDown` của cùng VM. Mức critical ức chế mức warning tương ứng của CPU, RAM và Disk trên cùng máy.
+- Cấu hình sinh từ `alertmanager/alertmanager.yml.tmpl` khi container khởi động. Mật khẩu SMTP đọc từ file `alertmanager/secrets/smtp_password`, không nằm trong mã nguồn.
+
+## 6. Dashboard và trực quan hóa
+
+Grafana nạp Dashboard tự động từ thư mục `grafana/dashboards/` (provisioning).
 
 | Dashboard | Nội dung |
 |---|---|
-| System Overview | Tổng quan trạng thái hệ thống |
-| Docker Container Overview | CPU, RAM và Network Container |
-| Service Health Status | Trạng thái Endpoint và dịch vụ |
-| Cloud Monitoring | Tài nguyên AWS EC2 sau khi tích hợp |
-| Fleet Overview | Tổng quan nhiều máy (Local + Cloud VM)|
+| System Overview | Uptime, CPU, RAM, Disk, Network của máy được chọn |
+| Docker Container Overview | CPU, RAM và Network của Container |
+| Service Health Status | Trạng thái Endpoint, Target và cảnh báo |
+| Cloud Monitoring (AWS EC2) | Tài nguyên của Cloud VM |
+| Fleet Overview | Tổng quan nhiều máy (Local và Cloud VM), danh sách máy, cảnh báo đang kích hoạt |
 
-## 👥 7. Thành viên thực hiện
+## 7. Thành viên thực hiện
 
 **Nhóm 17 – HKDN UTH – VNPT NET**
 
 | STT | Thành viên | Vai trò | Phụ trách |
 |---|---|---|---|
 | 01 | Lê Minh Huy | Project Leader | Quản lý dự án, tích hợp hệ thống, tài liệu |
-| 02 | Trần Phước Lộc | Infrastructure | Docker, hạ tầng và AWS Cloud |
+| 02 | Trần Phước Lộc | Infrastructure | Docker, hạ tầng và Cloud |
 | 03 | Nguyễn Thị Anh Thư | Metrics | Prometheus và thu thập Metrics |
 | 04 | Trương Tấn An | Dashboard | Grafana và trực quan hóa |
 | 05 | Nguyễn Hoàng Tuấn | Alerting | Alert Rules và mô phỏng sự cố |
 | 06 | Dương Bích Tuyền | Testing | Test Plan và đánh giá KPI |
 
-## 🚧 8. Tiến độ dự án – Roadmap 18 tuần
+## 8. Kế hoạch 18 tuần
 
-Dự án **N47-Monitoring** được triển khai trong 18 tuần, từ giai đoạn khởi động, phân tích yêu cầu, thiết kế kiến trúc đến xây dựng hệ thống, tích hợp Cloud, kiểm thử và hoàn thiện báo cáo.
+| Giai đoạn | Tuần | Nội dung chính |
+|---|:---:|---|
+| Khởi động | 1–2 | Tìm hiểu đề tài, xác định mục tiêu, phạm vi và phân công nhiệm vụ |
+| Phân tích và thiết kế | 3–4 | Khảo sát công nghệ, xây dựng kiến trúc, sơ đồ luồng dữ liệu và tài liệu yêu cầu |
+| Xây dựng môi trường | 5–6 | Cài đặt Docker, Docker Compose và triển khai các dịch vụ cơ bản |
+| Thu thập dữ liệu | 7–8 | Cấu hình Prometheus, Node Exporter và cAdvisor |
+| Trực quan hóa | 9–10 | Kết nối Grafana, xây dựng Dashboard máy chủ và Container |
+| Cảnh báo | 11–12 | Xây dựng Alert Rules, cấu hình Alertmanager |
+| Tích hợp Cloud | 13–14 | Triển khai Cloud VM, cài Exporter và tích hợp Prometheus |
+| Kiểm thử | 15–16 | Mô phỏng sự cố, kiểm tra cảnh báo, đánh giá KPI và hiệu chỉnh hệ thống |
+| Hoàn thiện | 17 | Hoàn thiện tài liệu, README, hướng dẫn triển khai và tổng hợp kết quả |
+| Báo cáo | 18 | Kiểm tra tổng thể, chuẩn bị minh chứng, trình bày và nghiệm thu |
 
-### 8.1. Kế hoạch triển khai
+Đây là kế hoạch tổng thể. Tiến độ thực tế được cập nhật trong báo cáo tuần và báo cáo tổng hợp.
 
-| Giai đoạn | Tuần | Nội dung chính | Sản phẩm bàn giao |
-|---|:---:|---|---|
-| **1. Khởi động dự án** | 1–2 | Xác định đề tài, mục tiêu, phạm vi, phân công thành viên và thống nhất định hướng với giảng viên/mentor. | Project Scope, danh sách thành viên, kế hoạch dự án |
-| **2. Phân tích và thiết kế** | 3–4 | Khảo sát yêu cầu, xác định Metrics, thiết kế kiến trúc, Data Flow và mô hình giám sát. | SRS, Architecture Diagram, Technical Design |
-| **3. Xây dựng môi trường** | 5–6 | Cài đặt Docker Desktop, Docker Compose, tạo cấu trúc Repository và triển khai các dịch vụ nền tảng. | Docker Compose Environment, GitHub Repository |
-| **4. Triển khai Monitoring Core** | 7–8 | Cấu hình Prometheus, Node Exporter, Scrape Targets và kiểm tra dữ liệu Metrics. | Prometheus Configuration, Server Metrics |
-| **5. Container Monitoring** | 9–10 | Tích hợp cAdvisor, thu thập CPU, RAM, Network và kiểm tra dữ liệu Container. | Container Metrics, kết quả kiểm thử |
-| **6. Dashboard & Visualization** | 11–12 | Cấu hình Grafana, kết nối Prometheus, xây dựng Dashboard tổng quan và Dashboard Container. | System Overview, Docker Container Overview |
-| **7. Endpoint Monitoring & Alerting** | 13–14 | Tích hợp Blackbox Exporter, xây dựng Alert Rules, mô phỏng sự cố và kiểm tra Alertmanager. | Endpoint Monitoring, Alert Rules, kết quả mô phỏng |
-| **8. Cloud Integration** | 15–16 | Triển khai AWS EC2, cài đặt Node Exporter trên Cloud VM, kết nối Prometheus và xây dựng Cloud Dashboard. | AWS EC2 Integration, Cloud Metrics, Cloud Dashboard |
-| **9. Testing & KPI** | 17 | Kiểm thử tổng thể, đánh giá Detection Latency, Scrape Success Rate và các KPI đã thống nhất. | Test Plan, Test Results, KPI Evaluation |
-| **10. Hoàn thiện dự án** | 18 | Rà soát hệ thống, sửa lỗi, hoàn thiện tài liệu, README, báo cáo và chuẩn bị trình bày. | Final Report, README, Demo và tài liệu bàn giao |
+## 9. Kiểm thử và đánh giá
 
-### 8.2. Timeline tổng quan
+Tài liệu kiểm thử:
 
-```mermaid
-flowchart TB
-    A["Tuần 1–2<br/>Khởi động dự án"] --> B["Tuần 3–4<br/>Phân tích và thiết kế"]
-    B --> C["Tuần 5–6<br/>Xây dựng môi trường"]
-    C --> D["Tuần 7–8<br/>Monitoring Core"]
-    D --> E["Tuần 9–10<br/>Container Monitoring"]
-    E --> F["Tuần 11–12<br/>Dashboard & Visualization"]
-    F --> G["Tuần 13–14<br/>Endpoint Monitoring & Alerting"]
-    G --> H["Tuần 15–16<br/>Cloud Integration"]
-    H --> I["Tuần 17<br/>Testing & KPI"]
-    I --> J["Tuần 18<br/>Hoàn thiện dự án"]
+| Tài liệu | Nội dung |
+|---|---|
+| `docs/TEST PLAN.docx` | Kế hoạch kiểm thử chung |
+| `tests/test_cases_cloud.md` | Test case cho một Cloud VM |
+| `tests/test_cases_multi_vm.md` | Test case cho nhiều Cloud VM |
+| `HUONG_DAN_THANH_VIEN.md` (phần C) | Quy trình chạy từng kịch bản |
 
-    style A fill:#DBEAFE,stroke:#2563EB,color:#1E3A8A
-    style B fill:#DBEAFE,stroke:#2563EB,color:#1E3A8A
-    style C fill:#E0F2FE,stroke:#0284C7,color:#075985
-    style D fill:#DCFCE7,stroke:#16A34A,color:#166534
-    style E fill:#DCFCE7,stroke:#16A34A,color:#166534
-    style F fill:#FEF3C7,stroke:#D97706,color:#92400E
-    style G fill:#FEF3C7,stroke:#D97706,color:#92400E
-    style H fill:#F3E8FF,stroke:#9333EA,color:#6B21A8
-    style I fill:#FFEDD5,stroke:#EA580C,color:#9A3412
-    style J fill:#E2E8F0,stroke:#64748B,color:#334155
-```
+Nhóm kịch bản chính:
 
-> **Lưu ý:** Đây là kế hoạch triển khai dự kiến trong 18 tuần. Tiến độ thực tế của từng hạng mục sẽ được cập nhật riêng trong báo cáo tuần và các tài liệu quản lý dự án.
-
-## 🧪 9. Kiểm thử & đánh giá
-
-Các kịch bản kiểm thử chính:
-
-| STT | Kịch bản | Kết quả mong đợi |
+| Nhóm | Kịch bản | Kết quả mong đợi |
 |---|---|---|
-| 01 | CPU sử dụng cao | Dashboard phản ánh CPU tăng |
-| 02 | RAM sử dụng tăng | Metrics RAM thay đổi |
-| 03 | Disk gần đầy | Disk Usage tăng |
-| 04 | Dừng Node Exporter | Target chuyển DOWN |
-| 05 | Dừng Container | Trạng thái Container thay đổi |
-| 06 | Tạo tải Container | Metrics Container tăng |
-| 07 | Endpoint không phản hồi | `probe_success = 0` |
-| 08 | Khôi phục Endpoint | `probe_success = 1` |
-| 09 | Cloud mất kết nối | Cloud Target chuyển DOWN |
-| 10 | Kích hoạt Alert Rule | Alert chuyển trạng thái |
+| CPU, RAM, Disk | Tạo tải CPU, tăng RAM, làm đầy Disk | Dashboard thay đổi, rule chuyển Pending rồi Firing |
+| Node Exporter | Dừng và khởi động lại | Target chuyển DOWN rồi khôi phục UP |
+| Container | Tạo tải, dừng Container | Metrics Container thay đổi |
+| Endpoint | Ngắt và phục hồi dịch vụ | `probe_success`: 1 sang 0 rồi về 1 |
+| Cloud | Dừng Node Exporter hoặc chặn kết nối tới VM | `NodeExporterDown` hoặc `CloudVmUnreachable` kích hoạt |
+| Alertmanager | Kiểm tra gửi email | Email Firing và Resolved được gửi đi |
 
-### KPI đánh giá
+**KPI đánh giá:**
 
-- **Scrape Success Rate:** Tỷ lệ thu thập Metrics thành công.
-- **Detection Latency:** Thời gian phát hiện sự cố.
+- **Detection Time:** Thời gian từ lúc gây lỗi đến lúc cảnh báo chuyển Firing (đo bằng `scripts/measure_detection.py`).
 - **Detection Rate:** Tỷ lệ sự cố được phát hiện.
 - **False Positive Rate:** Tỷ lệ cảnh báo sai.
-- **Alert Delivery Time:** Thời gian nhận thông báo.
-- **Recovery Verification:** Khả năng xác nhận hệ thống khôi phục.
+- **Alert Delivery Time:** Thời gian từ lúc Firing đến lúc nhận email.
+- **Recovery Time:** Thời gian khôi phục sau sự cố.
+- **Scrape Success Rate:** Tỷ lệ thu thập Metrics thành công.
 
-Kết quả KPI được cập nhật dựa trên dữ liệu kiểm thử thực tế.
+Kết quả KPI được tổng hợp từ dữ liệu kiểm thử thực tế. Ảnh minh chứng nằm trong `screenshots/`, log đo nằm trong `tests/results/`.
 
-## ⚙️ 10. Cài đặt & chạy hệ thống
+## 10. Cài đặt và chạy hệ thống
 
 ### Yêu cầu
 
-- Windows 10/11.
-- Docker Desktop.
-- Docker Compose Plugin.
+- Windows 10/11 với Docker Desktop (WSL2) đang chạy.
 - Git.
-- Trình duyệt web.
+- Python 3 (chỉ cần khi chạy `scripts/measure_detection.py`).
+- Tài khoản Gmail đã bật xác minh 2 bước (chỉ cần khi muốn nhận email cảnh báo).
 
-### Clone Repository
+### Các bước
 
-```bash
+**1. Lấy mã nguồn**
+
+```powershell
 git clone https://github.com/huylm231/N47-Monitoring.git
 cd N47-Monitoring
 ```
 
-### Kiểm tra cấu hình
+**2. Tạo cấu hình riêng** (các file này nằm trong `.gitignore`, không commit)
 
-```bash
-docker compose config
+```powershell
+Copy-Item .env.example .env
+notepad .env
 ```
 
-### Khởi chạy
+Sửa các dòng sau trong `.env`:
 
-```bash
+```dotenv
+GRAFANA_ADMIN_PASSWORD=<mat_khau_tu_dat>
+SMTP_USER=<gmail_cua_ban>@gmail.com
+ALERT_EMAIL_TO=
+```
+
+`ALERT_EMAIL_TO` để trống là gửi cho chính `SMTP_USER`. Nhiều người nhận thì cách nhau bằng dấu phẩy.
+
+Tạo App Password Gmail tại https://myaccount.google.com/apppasswords, rồi dán 16 ký tự (không khoảng trắng, không xuống dòng) vào file:
+
+```powershell
+notepad alertmanager\secrets\smtp_password
+```
+
+Có thể bắt đầu từ file mẫu `alertmanager/secrets/smtp_password.example`.
+
+**3. Khai báo Cloud VM** (bỏ qua nếu chưa có VM)
+
+```powershell
+Copy-Item prometheus\targets\cloud.yml.example prometheus\targets\cloud.yml
+notepad prometheus\targets\cloud.yml
+```
+
+**4. Kiểm tra cấu hình và khởi chạy**
+
+```powershell
+docker compose config --quiet
 docker compose up -d
-```
-
-### Kiểm tra Container
-
-```bash
 docker compose ps
 ```
 
-### Xem Logs
+`docker compose ps` phải hiện đủ 6 service: `prometheus`, `node-exporter`, `cadvisor`, `grafana`, `blackbox-exporter`, `alertmanager`.
 
-```bash
-docker compose logs -f
+Xem log khi có lỗi:
+
+```powershell
+docker compose logs --tail=30 <ten-service>
 ```
 
 ### Các giao diện
 
-| Dịch vụ | URL |
-|---|---|
-| Grafana | [http://localhost:3000](http://localhost:3000) |
-| Prometheus | [http://localhost:9090](http://localhost:9090) |
-| cAdvisor | [http://localhost:8080](http://localhost:8080) |
-| Node Exporter | [http://localhost:9100/metrics](http://localhost:9100/metrics) |
-| Blackbox Exporter | [http://localhost:9115](http://localhost:9115) |
+Tất cả cổng chỉ mở trên `127.0.0.1` của máy chạy.
 
-Thông tin đăng nhập Grafana phụ thuộc vào cấu hình thực tế trong Docker Compose hoặc biến môi trường.
+| Dịch vụ | URL | Ghi chú |
+|---|---|---|
+| Grafana | http://localhost:3000 | Tài khoản `admin`, mật khẩu trong `.env` |
+| Prometheus | http://localhost:9090 | Xem `/targets` và `/rules` |
+| Alertmanager | http://localhost:9093 | Xem cảnh báo đang gửi |
+| cAdvisor | http://localhost:8080 | Metrics Container |
+| Node Exporter | http://localhost:9100/metrics | Metrics máy local |
+| Blackbox Exporter | http://localhost:9115 | Kết quả Probe |
 
-## 📁 11. Cấu trúc Repository
+Lưu ý:
+
+- Mật khẩu Grafana chỉ có tác dụng ở lần tạo volume đầu tiên. Nếu đã chạy Grafana trước đó thì dùng mật khẩu cũ.
+- Thiếu `SMTP_USER` thì Alertmanager không khởi động. Thiếu `smtp_password` thì Alertmanager lỗi khi nạp cấu hình. Prometheus và Grafana vẫn chạy bình thường.
+- Dừng hệ thống bằng `docker compose down`. **Không thêm `-v`** nếu muốn giữ dữ liệu Prometheus và Grafana.
+
+Hướng dẫn chi tiết cho thành viên (gửi thử email, lệnh hằng ngày, kiểm thử, lỗi thường gặp): xem [`HUONG_DAN_THANH_VIEN.md`](HUONG_DAN_THANH_VIEN.md).
+
+## 11. Cấu trúc Repository
 
 ```text
 N47-Monitoring/
-│
 ├── docker-compose.yml
+├── .env.example
 ├── README.md
+├── HUONG_DAN_THANH_VIEN.md
+├── HUONG_DAN_SUA_TOM_TAT_NGUYEN_LY.md
 │
 ├── prometheus/
 │   ├── prometheus.yml
-│   └── rules/
+│   ├── rules/
+│   │   ├── alert_rules.yml
+│   │   └── cloud.rules.yml
+│   └── targets/
+│       └── cloud.yml.example
 │
 ├── blackbox/
 │   └── blackbox.yml
 │
+├── alertmanager/
+│   ├── alertmanager.yml.tmpl
+│   └── secrets/
+│       └── smtp_password.example
+│
 ├── grafana/
 │   ├── provisioning/
-│   └── dashboards/
+│   │   ├── dashboards/
+│   │   └── datasources/
+│   └── dashboards/            (5 file JSON)
 │
-├── alertmanager/
-│   ├──alertmanager.yml.tmpl
-│   └── secrets/
+├── cloud/
+│   ├── README.md
+│   └── install_node_exporter.sh
 │
-├── docs/
-│   ├── architecture/
-│   ├── cloud/
-│   ├── dashboard/
-│   ├── runbook/
-│   └── reports/
+├── scripts/
+│   ├── measure_detection.py
+│   ├── cloud/deploy_exporters.ps1
+│   └── cloud_test/            (kịch bản gây tải CPU, RAM, Disk)
 │
 ├── tests/
-│   ├── test_plan.md
-│   ├── test_cases.md
+│   ├── test_cases_cloud.md
+│   ├── test_cases_multi_vm.md
 │   └── results/
 │
-└── screenshots/
-    ├── grafana/
-    ├── prometheus/
-    └── alerts/
+├── docs/                      (tài liệu thiết kế, runbook, báo cáo)
+└── screenshots/               (ảnh minh chứng kiểm thử)
 ```
 
-*Cấu trúc minh họa. Tên file và thư mục cần được đối chiếu với repository thực tế.*
+## 12. Tài liệu
 
-## 🔐 12. Bảo mật & giới hạn
+| Tài liệu | Nội dung |
+|---|---|
+| `docs/RUNBOOK.md` | Vận hành và xử lý sự cố |
+| `docs/RUNBOOK_CLOUD.md` | Cảnh báo Cloud và giám sát nhiều VM |
+| `docs/cloud_monitoring.md` | Giám sát Local và Cloud |
+| `docs/multi_vm_design.md` | Thiết kế giám sát nhiều Cloud VM |
+| `docs/metrics_catalogue.md` | Danh mục Metrics và PromQL chuẩn hóa |
+| `docs/huong dan chay_grafana_dashboards.md` | Mở và vận hành Grafana Dashboard |
+| `HUONG_DAN_SUA_TOM_TAT_NGUYEN_LY.md` | Tóm tắt và nguyên lý chạy Local và Cloud |
+
+## 13. Bảo mật và giới hạn
 
 ### Bảo mật
 
-- Không commit AWS Access Key, Secret Key hoặc Private Key.
-- Không lưu mật khẩu thật trong repository.
-- Không mở cổng Node Exporter `9100` cho toàn bộ Internet.
-- Kiểm soát Security Group và quyền truy cập AWS.
+- Các cổng dịch vụ chỉ mở trên `127.0.0.1`, không mở ra mạng LAN.
+- Không commit `.env`, `alertmanager/secrets/smtp_password`, `prometheus/targets/cloud.yml` và file `.pem`. Các file này đã nằm trong `.gitignore`. Không dùng `git add .`.
+- Không lưu mật khẩu hoặc khóa thật trong repository.
+- Firewall của Cloud VM chỉ cho phép cổng 22 và 9100 từ IP của máy chạy Prometheus (`<IP>/32`), **không dùng `0.0.0.0/0`**. IP thay đổi khi đổi mạng thì phải cập nhật lại.
+- Đổi mật khẩu Grafana mặc định trong `.env`.
+- cAdvisor chạy với quyền `privileged` để đọc thông tin Container. Chỉ dùng trong môi trường thử nghiệm.
 - Kiểm soát tài nguyên Cloud để tránh phát sinh chi phí ngoài dự kiến.
 
 ### Phạm vi PoC
 
 - Không thay thế hệ thống NOC/DCIM chính thức.
-- Không giám sát toàn bộ hạ tầng sản xuất VNPT NET.
+- Không giám sát toàn bộ hạ tầng sản xuất của VNPT NET.
 - Chưa giám sát thiết bị vật lý Data Center như UPS, HVAC, nhiệt độ và độ ẩm khi chưa có nguồn dữ liệu.
 - Không cung cấp dịch vụ giám sát 24/7.
 - Không tự động khắc phục sự cố trên hệ thống sản xuất.
 
-## 🔭 13. Hướng phát triển
+## 14. Hướng phát triển
 
-- Hoàn thiện AWS EC2 Integration.
-- Hoàn thiện Dashboard Cloud.
-- Kiểm thử Alertmanager và cơ chế gửi thông báo.
+- Mở rộng thêm máy chủ Linux và Windows.
+- Bổ sung kênh thông báo khác ngoài email.
 - Mở rộng Endpoint Monitoring.
 - Chuẩn hóa Runbook xử lý sự cố.
-- Hoàn thiện Test Plan và KPI.
+- Tăng cường bảo mật: HTTPS, phân quyền Grafana và giám sát chính hệ thống monitoring.
 - Nghiên cứu tích hợp dữ liệu thiết bị Data Center.
 - Nghiên cứu Kubernetes Monitoring.
 
 ---
 
-<p align="center">
-  <strong>N47-Monitoring | Group 17</strong><br>
-  HKDN UTH – VNPT NET<br>
-  <em>Infrastructure Monitoring & Observability</em>
-</p>
+**N47-Monitoring | Nhóm 17**
+HKDN UTH – VNPT NET
