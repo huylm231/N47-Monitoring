@@ -1412,8 +1412,8 @@
     ]
   },
   "time": {
-    "from": "2026-12-29T09:56:41.714Z",
-    "to": "2026-12-29T10:26:41.714Z"
+    "from": "now-15m",
+    "to": "now"
   },
   "timepicker": {},
   "timezone": "browser",
